@@ -1,0 +1,198 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import Base from '../../layouts/Base.astro';
+import MotifBand from '../../components/MotifBand.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import Assistant from '../../components/Assistant.astro';
+import { block } from '../../lib/motifs';
+import { projects } from '../../data/projects';
+import { about, principles } from '../../data/profile';
+import { langPaths, pick, t, type Lang } from '../../i18n/ui';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const tr = t(lang);
+const url = (p: string) => getRelativeLocaleUrl(lang, p);
+const deco = block(4, 4, 2);
+const decoPath = deco.frames + deco.parts.join('');
+const d = (s: number) => `animation-delay:${s}s`;
+const others = projects.filter((p) => p.cat !== 'fintech');
+const fr = lang === 'fr';
+const ring = Array.from({ length: 8 }, (_, i) => {
+  const a = ((-90 + i * 45) * Math.PI) / 180;
+  return { x: 160 + 118 * Math.cos(a), y: 160 + 118 * Math.sin(a) };
+});
+const stats = [
+  { v: '4', l: tr('stats.apps') },
+  { v: lang === 'fr' ? '1 750+' : '1,750+', l: tr('stats.tests') },
+  { v: 'FR · EN', l: tr('stats.lang') },
+  { v: 'Master 1', l: tr('stats.master') },
+];
+---
+<Base lang={lang} title={`Kevin Moukam — ${tr('hero.role')}`} description={tr('hero.pitch')}>
+  <section class="hero">
+    <svg class="deco" viewBox="0 0 400 400" aria-hidden="true">
+      <path class="draw-now" pathLength="1" d={decoPath} fill="none" stroke-width="2" stroke-linecap="round" style="stroke:var(--br);animation-delay:2.3s;animation-duration:2.4s" />
+    </svg>
+    <div class="container hero-grid">
+      <div class="intro">
+        <span class="eyebrow rise" style={d(0.2)}>// Kevin Moukam Kamlok Djientieu · Douala, Cameroun</span>
+        <h1 class="disp rise" style={d(0.35)}>{tr('hero.role')}</h1>
+        <p class="stack disp rise" style={d(0.5)}>{tr('hero.stack')}</p>
+        <p class="pitch rise" style={d(0.65)}>{tr('hero.pitch')}</p>
+        <div class="ctas rise" style={d(0.8)}>
+          <a class="btn btn-primary" href={url('projets')}>{tr('hero.cta.projects')}</a>
+          <a class="btn btn-outline" href={`/cv/kevin-moukam-cv-${lang}.pdf`} download>{tr('hero.cta.cv')}</a>
+        </div>
+        <div class="badges rise" style={d(0.95)}>
+          <span>{tr('hero.available')}</span>
+          <span>{tr('hero.contracts')}</span>
+        </div>
+      </div>
+      <Assistant lang={lang} class="rise hero-assistant" style={d(1.1)} />
+    </div>
+    <dl class="container stats">
+      {stats.map((s) => <div><dt class="disp">{s.v}</dt><dd>{s.l}</dd></div>)}
+    </dl>
+  </section>
+
+  <MotifBand tone="indigo" />
+
+  <section class="section alt">
+    <div class="container col">
+      <div class="titles">
+        <span class="eyebrow">// 01 — {tr('nav.projects').toLowerCase()}</span>
+        <h2 class="h2">{tr('projects.title')}</h2>
+      </div>
+      <article class="card featured">
+        <div class="f-text">
+          <span class="eyebrow">{tr('home.featured')} · Fintech · {fr ? 'réalisé chez J&G Consulting' : 'built at J&G Consulting'}</span>
+          <h3 class="disp">{fr ? "L'écosystème HarvestCash" : 'The HarvestCash ecosystem'}</h3>
+          <p>{fr ? "Deux applications qui digitalisent la vie d'une association, de la tontine aux demandes des membres, sans jamais perdre d'argent ni payer deux fois." : "Two apps that digitise an association's life, from the tontine to members' requests, without ever losing money or paying twice."}</p>
+          <div class="duo">
+            <a class="tile in" href={url('projets/harvestcash-toolkit')}>
+              <strong class="disp">HarvestCash Toolkit</strong>
+              <span>{fr ? "L'espace de bureau : le bureau gère l'association de façon autonome." : 'The office: the board runs the association on its own.'}</span>
+              <span class="go">{tr('projects.case')} →</span>
+            </a>
+            <a class="tile br" href={url('projets/harvestcash')}>
+              <strong class="disp">HarvestCash</strong>
+              <span>{fr ? "L'application des membres : payer, épargner, faire des demandes." : 'The members’ app: pay, save, make requests.'}</span>
+              <span class="go">{tr('projects.case')} →</span>
+            </a>
+          </div>
+        </div>
+        <svg class="ring" viewBox="0 0 320 320" role="img" aria-label={fr ? 'Cercle de tontine : la cagnotte passe de membre en membre' : 'Tontine circle: the pot passes from member to member'}>
+          <circle cx="160" cy="160" r="118" fill="none" stroke-width="2" stroke-dasharray="4 8" style="stroke:var(--ln)" />
+          {ring.map((p) => <circle cx={p.x} cy={p.y} r="11" stroke-width="2.5" style="fill:var(--sf);stroke:var(--in)" />)}
+          <g class="orbit"><circle cx="160" cy="42" r="16" style="fill:var(--br)" /></g>
+          <text x="160" y="156" text-anchor="middle" class="disp" style="fill:var(--in);font-size:16px;font-weight:700">{fr ? 'Cagnotte' : 'Pot'}</text>
+          <text x="160" y="178" text-anchor="middle" class="mono" style="fill:var(--mu);font-size:12px">{fr ? 'tour après tour' : 'turn after turn'}</text>
+        </svg>
+      </article>
+      <div class="grid">{others.map((p, i) => <ProjectCard p={p} lang={lang} index={i + 2} />)}</div>
+      <a class="more" href={url('projets')}>{tr('home.more')} →</a>
+    </div>
+  </section>
+
+  <MotifBand tone="terre" shift={2} />
+
+  <section class="section">
+    <div class="container lab">
+      <div class="col">
+        <span class="eyebrow">// 02 — {tr('nav.lab').toLowerCase()}</span>
+        <h2 class="h2">{tr('home.lab.title')}</h2>
+        <p class="lead">{tr('home.lab.text')}</p>
+        <a class="btn btn-primary self" href={url('labo')}>{tr('home.lab.cta')}</a>
+      </div>
+      <ol class="lab-steps reveal">
+        {(fr ? ['Créer la tontine', 'Ajouter les membres, les parts et les garants', 'Dérouler les séances', 'Lire le bilan'] : ['Create the tontine', 'Add members, shares and guarantors', 'Run the meetings', 'Read the summary'])
+          .map((s, i) => <li class="it" style={`transition-delay:${i * 0.12}s`}><span class="mono">0{i + 1}</span>{s}</li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section how">
+    <div class="container col">
+      <span class="eyebrow light">// {tr('home.about').toLowerCase()}</span>
+      <p class="about disp">{pick(lang, about)}</p>
+      <h2 class="h2">{tr('home.how')}</h2>
+      <div class="principles reveal">
+        {principles.map((p, i) => (
+          <div class="it" style={`transition-delay:${i * 0.12}s`}>
+            <span class="mono">0{i + 1}</span>
+            <strong class="disp">{pick(lang, p.t)}</strong>
+            <span>{pick(lang, p.d)}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <MotifBand tone="indigo" shift={4} />
+
+  <section class="section">
+    <div class="container cta">
+      <h2 class="h2">{tr('contact.title')}</h2>
+      <div class="ctas">
+        <a class="btn btn-primary" href={url('contact')}>{tr('nav.contact')}</a>
+        <a class="btn btn-outline" href={url('parcours')}>{tr('nav.path')}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { position: relative; overflow: hidden; }
+  .deco { position: absolute; right: -80px; top: -40px; width: 560px; height: 560px; opacity: .18; }
+  .hero-grid { position: relative; display: flex; flex-wrap: wrap; gap: 56px; align-items: center; padding-block: 88px 48px; }
+  .intro { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+  h1 { margin: 0; font-size: clamp(48px, 7vw, 80px); line-height: 1; letter-spacing: -0.02em; color: var(--in); }
+  .stack { margin: 0; font-size: clamp(18px, 2vw, 22px); font-weight: 500; color: var(--br); }
+  .pitch { margin: 0; font-size: 18px; line-height: 1.6; color: var(--mu); max-width: 620px; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; font-size: 14px; color: var(--mu); }
+  .badges span { padding: 8px 14px; border-radius: 999px; background: var(--sf); border: 1px solid var(--ln); }
+  :global(.hero-assistant) { flex: 1 1 360px; max-width: 440px; }
+  .stats { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin: 0 auto; padding-bottom: 56px; }
+  .stats div { padding: 16px 20px; border-left: 3px solid var(--br); background: var(--sf); border-radius: 0 12px 12px 0; }
+  .stats dt { font-size: 28px; font-weight: 700; color: var(--in); }
+  .stats dd { margin: 0; font-size: 14px; color: var(--mu); }
+  .alt { background: var(--sf); }
+  .col { display: flex; flex-direction: column; gap: 18px; }
+  .titles { display: flex; flex-direction: column; gap: 10px; }
+  .featured { display: flex; flex-wrap: wrap; gap: 40px; align-items: center; padding: 36px; border-radius: 22px; margin-top: 12px; }
+  .f-text { flex: 999 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+  .f-text h3 { margin: 0; font-size: clamp(30px, 4vw, 40px); color: var(--in); }
+  .f-text p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--mu); }
+  .duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .tile { padding: 18px; border-radius: 14px; display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: var(--ink); font-size: 14px; line-height: 1.5; transition: transform .2s; }
+  .tile:hover { transform: translateY(-3px); color: var(--ink); }
+  .tile.in { background: var(--inS); } .tile.in strong { color: var(--in); }
+  .tile.br { background: var(--brS); } .tile.br strong { color: var(--br); }
+  .tile strong { font-size: 18px; }
+  .go { font-weight: 600; color: var(--in); padding-top: 4px; }
+  .ring { flex: 0 1 300px; width: 300px; height: 300px; }
+  .orbit { transform-origin: 160px 160px; animation: orbit 9s linear infinite; }
+  @keyframes orbit { to { transform: rotate(360deg); } }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; margin-top: 12px; }
+  .more { font-weight: 600; align-self: flex-start; padding: 10px 0; }
+  .lab { display: flex; flex-wrap: wrap; gap: 48px; align-items: center; }
+  .lab .col { flex: 999 1 420px; min-width: 0; }
+  .self { align-self: flex-start; }
+  .lab-steps { flex: 1 1 340px; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .lab-steps li { display: flex; gap: 14px; align-items: center; padding: 16px 18px; border-radius: 14px; background: var(--sf); border: 1px solid var(--ln); font-weight: 500; }
+  .lab-steps .mono { color: var(--br); }
+  .how { background: var(--indigo); color: #FBF8F2; }
+  .how .h2 { color: #FBF8F2; margin-top: 24px; }
+  .light { color: #E0A872; }
+  .about { margin: 0; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.4; max-width: 900px; }
+  .principles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+  .principles div { padding: 22px; border-radius: 14px; border: 1px solid rgba(251, 248, 242, .25); display: flex; flex-direction: column; gap: 8px; }
+  .principles .mono { color: #E0A872; font-size: 13px; }
+  .principles strong { font-size: 19px; }
+  .principles span:last-child { font-size: 15px; line-height: 1.55; opacity: .9; }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
+  .cta .h2 { color: var(--in); max-width: 640px; }
+  @media (prefers-reduced-motion: reduce) { .orbit { animation: none; } }
+</style>

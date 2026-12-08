@@ -1,0 +1,346 @@
+---
+import type { Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<div class="sim" id="tontine-sim" data-lang={lang}>
+  <ol class="steps" aria-label={lang === 'fr' ? 'Étapes du simulateur' : 'Simulator steps'}></ol>
+  <div class="panel" id="sim-panel" aria-live="polite"></div>
+  <noscript><p>{lang === 'fr' ? 'Le simulateur a besoin de JavaScript.' : 'The simulator needs JavaScript.'}</p></noscript>
+</div>
+
+<script>
+  type Freq = 'day' | 'week' | 'month';
+  interface Member { id: number; name: string; parts: number; guarantor: number | null }
+  interface Session { date: Date; beneficiary: number; late: number[] }
+
+  const root = document.getElementById('tontine-sim')!;
+  const panel = document.getElementById('sim-panel')!;
+  const stepsEl = root.querySelector('.steps')!;
+  const lang = (root.dataset.lang === 'en' ? 'en' : 'fr') as 'fr' | 'en';
+
+  const T = {
+    fr: {
+      steps: ['Créer', 'Membres', 'Déroulement', 'Bilan'],
+      name: 'Nom de la tontine', defName: 'Tontine des amis', freq: 'Fréquence', day: 'Quotidienne', week: 'Hebdomadaire', month: 'Mensuelle',
+      amount: 'Cotisation par part (FCFA)', start: 'Date de la première séance', count: 'Nombre de membres', order: 'Ordre des bénéficiaires',
+      orderBureau: 'Choisi par le bureau', orderDraw: 'Tirage au sort', penalty: 'Pénalité de retard', penaltyAmt: 'Montant de la pénalité (FCFA)',
+      next: 'Continuer →', back: '← Retour', member: 'Membre', parts: 'Parts', guarantor: 'Garant', none: '— choisir —',
+      autoG: 'Attribuer les garants automatiquement', draw: 'Tirer au sort', orderTitle: 'Ordre de passage', up: 'Monter', down: 'Descendre',
+      needG: 'Chaque membre doit avoir un garant avant de « bouffer ».', selfG: 'Un membre ne peut pas être son propre garant.',
+      rules: 'Règles appliquées : un membre peut prendre plusieurs parts (il reçoit alors plusieurs fois) ; en cas de retard, le garant avance la cotisation ; la pénalité éventuelle va au fonds de garantie ; le versement est validé en une étape par le siège désigné ; aucun frais de plateforme.',
+      session: 'Séance', of: 'sur', pot: 'Cagnotte de la séance', benef: 'Bénéficiaire', guarBy: 'garant', onTime: "À l'heure", late: 'En retard',
+      validate: 'Valider la séance (siège désigné)', auto: 'Simuler jusqu’à la fin', lateRate: 'Probabilité de retard en simulation automatique',
+      fund: 'Fonds de garantie', advances: 'Avances des garants', done: 'Séances validées',
+      summary: 'Bilan de la tontine', paid: 'Versé', received: 'Reçu', penalties: 'Pénalités', balance: 'Solde', restart: 'Recommencer', duration: 'Durée',
+      chart: 'Versé et reçu par membre', totalPot: 'Total redistribué', sessions: 'séances',
+    },
+    en: {
+      steps: ['Create', 'Members', 'Run', 'Summary'],
+      name: 'Tontine name', defName: "Friends' tontine", freq: 'Frequency', day: 'Daily', week: 'Weekly', month: 'Monthly',
+      amount: 'Contribution per share (FCFA)', start: 'Date of first meeting', count: 'Number of members', order: 'Order of beneficiaries',
+      orderBureau: 'Chosen by the board', orderDraw: 'Random draw', penalty: 'Late-payment penalty', penaltyAmt: 'Penalty amount (FCFA)',
+      next: 'Continue →', back: '← Back', member: 'Member', parts: 'Shares', guarantor: 'Guarantor', none: '— choose —',
+      autoG: 'Assign guarantors automatically', draw: 'Draw lots', orderTitle: 'Order of turns', up: 'Move up', down: 'Move down',
+      needG: 'Every member needs a guarantor before receiving the pot.', selfG: 'A member cannot be their own guarantor.',
+      rules: 'Rules applied: a member can take several shares (and then receives several times); if a member is late, their guarantor advances the contribution; any penalty goes to the guarantee fund; the payout is approved in one step by the designated seat; no platform fees.',
+      session: 'Meeting', of: 'of', pot: 'Pot for this meeting', benef: 'Beneficiary', guarBy: 'guarantor', onTime: 'On time', late: 'Late',
+      validate: 'Approve the meeting (designated seat)', auto: 'Simulate to the end', lateRate: 'Chance of late payment in auto mode',
+      fund: 'Guarantee fund', advances: 'Guarantor advances', done: 'Meetings approved',
+      summary: 'Tontine summary', paid: 'Paid', received: 'Received', penalties: 'Penalties', balance: 'Balance', restart: 'Start again', duration: 'Duration',
+      chart: 'Paid and received per member', totalPot: 'Total redistributed', sessions: 'meetings',
+    },
+  }[lang];
+
+  const nf = new Intl.NumberFormat(lang === 'fr' ? 'fr-FR' : 'en-US');
+  const money = (v: number) => `${nf.format(v)} FCFA`;
+  const df = new Intl.DateTimeFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const parseIso = (v: string) => { const [y, m, d] = v.split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+
+  const today = new Date();
+  const st = {
+    step: 0,
+    name: T.defName,
+    freq: 'month' as Freq,
+    amount: 100000,
+    start: new Date(today.getFullYear(), today.getMonth() + 1, 1),
+    count: 12,
+    order: 'bureau' as 'bureau' | 'draw',
+    penaltyOn: true,
+    penalty: 5000,
+    members: [] as Member[],
+    turns: [] as number[],
+    sessions: [] as Session[],
+    pendingLate: new Set<number>(),
+    lateRate: 10,
+  };
+
+  const memberName = (id: number) => st.members.find((m) => m.id === id)?.name ?? '?';
+  function buildMembers() {
+    const old = st.members;
+    st.members = Array.from({ length: st.count }, (_, i) => old[i] ?? { id: i, name: `${T.member} ${i + 1}`, parts: 1, guarantor: null });
+    st.members.forEach((m) => { if (m.guarantor !== null && m.guarantor >= st.count) m.guarantor = null; });
+    buildTurns();
+  }
+  function buildTurns() {
+    st.turns = st.members.flatMap((m) => Array.from({ length: m.parts }, () => m.id));
+  }
+  function shuffle() {
+    for (let i = st.turns.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [st.turns[i], st.turns[j]] = [st.turns[j], st.turns[i]]; }
+  }
+  const totalParts = () => st.members.reduce((a, m) => a + m.parts, 0);
+  const pot = () => totalParts() * st.amount;
+  function dateOf(i: number) {
+    const d = new Date(st.start);
+    if (st.freq === 'day') d.setDate(d.getDate() + i);
+    else if (st.freq === 'week') d.setDate(d.getDate() + 7 * i);
+    else d.setMonth(d.getMonth() + i);
+    return d;
+  }
+
+  function renderSteps() {
+    stepsEl.innerHTML = T.steps.map((s, i) =>
+      `<li class="${i === st.step ? 'on' : i < st.step ? 'done' : ''}" ${i === st.step ? 'aria-current="step"' : ''}><span>${i + 1}</span>${s}</li>`).join('');
+  }
+
+  function stepCreate() {
+    panel.innerHTML = `
+      <form class="grid2" id="f-create">
+        <label>${T.name}<input name="name" value="${esc(st.name)}" maxlength="40" required></label>
+        <label>${T.freq}<select name="freq">
+          ${(['day', 'week', 'month'] as Freq[]).map((f) => `<option value="${f}" ${f === st.freq ? 'selected' : ''}>${T[f]}</option>`).join('')}
+        </select></label>
+        <label>${T.amount}<input name="amount" type="number" min="500" step="500" value="${st.amount}" required></label>
+        <label>${T.start}<input name="start" type="date" value="${iso(st.start)}" required></label>
+        <label>${T.count}<input name="count" type="number" min="3" max="20" value="${st.count}" required></label>
+        <label>${T.order}<select name="order">
+          <option value="bureau" ${st.order === 'bureau' ? 'selected' : ''}>${T.orderBureau}</option>
+          <option value="draw" ${st.order === 'draw' ? 'selected' : ''}>${T.orderDraw}</option>
+        </select></label>
+        <label class="check"><input name="penaltyOn" type="checkbox" ${st.penaltyOn ? 'checked' : ''}> ${T.penalty}</label>
+        <label>${T.penaltyAmt}<input name="penalty" type="number" min="0" step="500" value="${st.penalty}"></label>
+        <p class="rules">${T.rules}</p>
+        <div class="actions"><button class="btn btn-primary" type="submit">${T.next}</button></div>
+      </form>`;
+    panel.querySelector('#f-create')!.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const f = new FormData(e.target as HTMLFormElement);
+      st.name = String(f.get('name') || T.defName);
+      st.freq = f.get('freq') as Freq;
+      st.amount = Math.max(500, Number(f.get('amount')) || 100000);
+      st.start = parseIso(String(f.get('start')));
+      st.count = Math.min(20, Math.max(3, Number(f.get('count')) || 12));
+      st.order = f.get('order') as 'bureau' | 'draw';
+      st.penaltyOn = f.get('penaltyOn') === 'on';
+      st.penalty = Math.max(0, Number(f.get('penalty')) || 0);
+      buildMembers();
+      if (st.order === 'draw') shuffle();
+      go(1);
+    });
+  }
+
+  function stepMembers() {
+    const opts = (m: Member) => `<option value="">${T.none}</option>` + st.members.filter((o) => o.id !== m.id)
+      .map((o) => `<option value="${o.id}" ${m.guarantor === o.id ? 'selected' : ''}>${esc(o.name)}</option>`).join('');
+    const missing = st.members.some((m) => m.guarantor === null);
+    panel.innerHTML = `
+      <div class="table-wrap"><table class="mtable">
+        <thead><tr><th scope="col">${T.member}</th><th scope="col">${T.parts}</th><th scope="col">${T.guarantor}</th></tr></thead>
+        <tbody>${st.members.map((m) => `<tr>
+          <td><label class="sr-only" for="n${m.id}">${T.member}</label><input id="n${m.id}" data-k="name" data-id="${m.id}" value="${esc(m.name)}" maxlength="30"></td>
+          <td><label class="sr-only" for="p${m.id}">${T.parts}</label><select id="p${m.id}" data-k="parts" data-id="${m.id}">${[1, 2, 3].map((n) => `<option ${n === m.parts ? 'selected' : ''}>${n}</option>`).join('')}</select></td>
+          <td><label class="sr-only" for="g${m.id}">${T.guarantor}</label><select id="g${m.id}" data-k="guarantor" data-id="${m.id}">${opts(m)}</select></td>
+        </tr>`).join('')}</tbody></table></div>
+      <button type="button" class="link" id="auto-g">${T.autoG}</button>
+      <h3 class="disp">${T.orderTitle} <span class="mono muted">(${st.turns.length} ${T.sessions})</span></h3>
+      ${st.order === 'draw' ? `<button type="button" class="btn btn-outline" id="redraw">${T.draw}</button>` : ''}
+      <ol class="turns">${st.turns.map((id, i) => `<li><span class="mono">${i + 1}.</span> ${esc(memberName(id))}
+        ${st.order === 'bureau' ? `<span class="mv"><button type="button" data-mv="${i}" data-d="-1" aria-label="${T.up}" ${i === 0 ? 'disabled' : ''}>↑</button><button type="button" data-mv="${i}" data-d="1" aria-label="${T.down}" ${i === st.turns.length - 1 ? 'disabled' : ''}>↓</button></span>` : ''}</li>`).join('')}</ol>
+      ${missing ? `<p class="warn" role="alert">${T.needG}</p>` : ''}
+      <div class="actions"><button type="button" class="btn btn-outline" id="back">${T.back}</button>
+        <button type="button" class="btn btn-primary" id="start" ${missing ? 'disabled' : ''}>${T.next}</button></div>`;
+
+    panel.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-k]').forEach((el) => el.addEventListener('change', () => {
+      const m = st.members[Number(el.dataset.id)];
+      if (el.dataset.k === 'name') m.name = el.value.trim() || m.name;
+      if (el.dataset.k === 'parts') { m.parts = Number(el.value); buildTurns(); if (st.order === 'draw') shuffle(); }
+      if (el.dataset.k === 'guarantor') m.guarantor = el.value === '' ? null : Number(el.value);
+      stepMembers();
+    }));
+    panel.querySelector('#auto-g')!.addEventListener('click', () => { st.members.forEach((m, i) => { m.guarantor = st.members[(i + 1) % st.members.length].id; }); stepMembers(); });
+    panel.querySelector('#redraw')?.addEventListener('click', () => { shuffle(); stepMembers(); });
+    panel.querySelectorAll<HTMLButtonElement>('[data-mv]').forEach((b) => b.addEventListener('click', () => {
+      const i = Number(b.dataset.mv), j = i + Number(b.dataset.d);
+      [st.turns[i], st.turns[j]] = [st.turns[j], st.turns[i]]; stepMembers();
+    }));
+    panel.querySelector('#back')!.addEventListener('click', () => go(0));
+    panel.querySelector('#start')!.addEventListener('click', () => { st.sessions = []; st.pendingLate.clear(); go(2); });
+  }
+
+  function commitSession(late: number[]) {
+    const i = st.sessions.length;
+    st.sessions.push({ date: dateOf(i), beneficiary: st.turns[i], late });
+  }
+  const fundTotal = () => st.penaltyOn ? st.sessions.reduce((a, s) => a + s.late.length * st.penalty, 0) : 0;
+  const advances = () => st.sessions.reduce((a, s) => a + s.late.length, 0);
+
+  function stepRun() {
+    const i = st.sessions.length;
+    if (i >= st.turns.length) return go(3);
+    const b = st.turns[i];
+    const bm = st.members.find((m) => m.id === b)!;
+    panel.innerHTML = `
+      <div class="run">
+        <div class="timeline" aria-hidden="true">${st.turns.map((_, k) => `<span class="${k < i ? 'done' : k === i ? 'now' : ''}"></span>`).join('')}</div>
+        <div class="session card-flat">
+          <span class="mono muted">${T.session} ${i + 1} ${T.of} ${st.turns.length} · ${df.format(dateOf(i))}</span>
+          <div class="pot"><span>${T.pot}</span><strong class="disp">${money(pot())}</strong></div>
+          <p>${T.benef} : <strong>${esc(bm.name)}</strong> <span class="muted">(${T.guarBy} : ${esc(memberName(bm.guarantor!))})</span></p>
+        </div>
+        <ul class="paylist">${st.members.map((m) => {
+          const isLate = st.pendingLate.has(m.id);
+          return `<li><span class="who"><span>${esc(m.name)}</span><span class="mono muted">${money(m.parts * st.amount)}</span></span>
+            <button type="button" class="pill ${isLate ? 'late' : ''}" data-late="${m.id}" aria-pressed="${isLate}">${isLate ? T.late : T.onTime}</button></li>`;
+        }).join('')}</ul>
+        <dl class="kpis">
+          <div><dt>${T.done}</dt><dd class="disp">${i} / ${st.turns.length}</dd></div>
+          <div><dt>${T.fund}</dt><dd class="disp">${money(fundTotal())}</dd></div>
+          <div><dt>${T.advances}</dt><dd class="disp">${advances()}</dd></div>
+        </dl>
+        <div class="actions">
+          <button type="button" class="btn btn-outline" id="back">${T.back}</button>
+          <button type="button" class="btn btn-primary" id="validate">${T.validate}</button>
+          <button type="button" class="btn btn-outline" id="auto">${T.auto}</button>
+        </div>
+        <label class="rate">${T.lateRate} : <strong>${st.lateRate} %</strong>
+          <input type="range" min="0" max="50" step="5" value="${st.lateRate}" id="rate"></label>
+      </div>`;
+    panel.querySelectorAll<HTMLButtonElement>('[data-late]').forEach((btn) => btn.addEventListener('click', () => {
+      const id = Number(btn.dataset.late);
+      st.pendingLate.has(id) ? st.pendingLate.delete(id) : st.pendingLate.add(id);
+      stepRun();
+    }));
+    panel.querySelector('#validate')!.addEventListener('click', () => { commitSession([...st.pendingLate]); st.pendingLate.clear(); stepRun(); });
+    panel.querySelector('#auto')!.addEventListener('click', () => {
+      commitSession([...st.pendingLate]); st.pendingLate.clear();
+      while (st.sessions.length < st.turns.length) {
+        commitSession(st.members.filter(() => Math.random() * 100 < st.lateRate).map((m) => m.id));
+      }
+      go(3);
+    });
+    panel.querySelector('#rate')!.addEventListener('input', (e) => { st.lateRate = Number((e.target as HTMLInputElement).value); stepRun(); });
+    panel.querySelector('#back')!.addEventListener('click', () => go(1));
+  }
+
+  function stepSummary() {
+    const rows = st.members.map((m) => {
+      const paid = m.parts * st.amount * st.turns.length;
+      const received = st.sessions.filter((s) => s.beneficiary === m.id).length * pot();
+      const lateCount = st.sessions.filter((s) => s.late.includes(m.id)).length;
+      const pen = st.penaltyOn ? lateCount * st.penalty : 0;
+      return { m, paid, received, pen, bal: received - paid - pen };
+    });
+    const max = Math.max(...rows.map((r) => Math.max(r.paid, r.received)));
+    const W = 640, rowH = 30, H = rows.length * rowH + 10, labelW = 130, barW = W - labelW - 10;
+    const bars = rows.map((r, k) => {
+      const y = 6 + k * rowH;
+      return `<text x="${labelW - 8}" y="${y + 15}" text-anchor="end" class="lbl">${esc(r.m.name)}</text>
+        <rect x="${labelW}" y="${y}" width="${(r.paid / max) * barW}" height="10" rx="2" class="b-paid"><title>${T.paid} ${money(r.paid)}</title></rect>
+        <rect x="${labelW}" y="${y + 12}" width="${(r.received / max) * barW}" height="10" rx="2" class="b-rec"><title>${T.received} ${money(r.received)}</title></rect>`;
+    }).join('');
+    const last = dateOf(st.turns.length - 1);
+    panel.innerHTML = `
+      <h3 class="disp">${T.summary} — ${esc(st.name)}</h3>
+      <dl class="kpis">
+        <div><dt>${T.duration}</dt><dd class="disp">${st.turns.length} ${T.sessions}</dd><dd class="muted small">${df.format(st.start)} → ${df.format(last)}</dd></div>
+        <div><dt>${T.totalPot}</dt><dd class="disp">${money(pot() * st.turns.length)}</dd></div>
+        <div><dt>${T.fund}</dt><dd class="disp">${money(fundTotal())}</dd></div>
+        <div><dt>${T.advances}</dt><dd class="disp">${advances()}</dd></div>
+      </dl>
+      <figure class="chart"><figcaption class="mono muted">${T.chart} <span class="key paid">${T.paid}</span> <span class="key rec">${T.received}</span></figcaption>
+        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${T.chart}">${bars}</svg></figure>
+      <div class="table-wrap"><table class="mtable">
+        <thead><tr><th scope="col">${T.member}</th><th scope="col">${T.parts}</th><th scope="col">${T.paid}</th><th scope="col">${T.received}</th><th scope="col">${T.penalties}</th><th scope="col">${T.balance}</th></tr></thead>
+        <tbody>${rows.map((r) => `<tr><td>${esc(r.m.name)}</td><td>${r.m.parts}</td><td>${money(r.paid)}</td><td>${money(r.received)}</td><td>${money(r.pen)}</td><td class="${r.bal < 0 ? 'neg' : ''}">${money(r.bal)}</td></tr>`).join('')}</tbody>
+      </table></div>
+      <div class="actions"><button type="button" class="btn btn-primary" id="restart">${T.restart}</button></div>`;
+    panel.querySelector('#restart')!.addEventListener('click', () => { st.sessions = []; go(0); });
+  }
+
+  function go(step: number) {
+    st.step = step;
+    renderSteps();
+    [stepCreate, stepMembers, stepRun, stepSummary][step]();
+  }
+  go(0);
+</script>
+
+<style is:global>
+  .sim { display: flex; flex-direction: column; gap: 24px; }
+  .sim .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .sim .steps li { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--ln); color: var(--mu); font-size: 14px; background: var(--sf); }
+  .sim .steps li span { width: 22px; height: 22px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: var(--ln); color: var(--ink); font-size: 12px; font-weight: 700; }
+  .sim .steps li.on { border-color: var(--in); color: var(--in); font-weight: 600; }
+  .sim .steps li.on span { background: var(--in); color: var(--on); }
+  .sim .steps li.done span { background: var(--br); color: var(--on); }
+  .sim .panel { padding: 28px; border-radius: 20px; background: var(--sf); border: 1px solid var(--ln); display: flex; flex-direction: column; gap: 18px; }
+  .sim .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .sim label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
+  .sim label.check { flex-direction: row; align-items: center; gap: 10px; }
+  .sim input, .sim select { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--ln); background: var(--bg); color: var(--ink); font: inherit; font-weight: 400; }
+  .sim input[type='checkbox'] { min-height: 0; width: 20px; height: 20px; }
+  .sim input[type='range'] { padding: 0; accent-color: var(--in); }
+  .sim input[type='checkbox'] { accent-color: var(--in); }
+  .sim .rules, .sim .muted { color: var(--mu); }
+  .sim .rules { grid-column: 1 / -1; font-size: 14px; line-height: 1.6; margin: 0; padding: 14px; border-left: 3px solid var(--br); background: var(--bg); border-radius: 0 10px 10px 0; }
+  .sim .actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; }
+  .sim .btn[disabled] { opacity: .45; cursor: not-allowed; transform: none; }
+  .sim .table-wrap { overflow-x: auto; }
+  .sim .mtable { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .sim .mtable th { text-align: left; font-weight: 600; color: var(--mu); padding: 8px; border-bottom: 1px solid var(--ln); white-space: nowrap; }
+  .sim .mtable td { padding: 6px 8px; border-bottom: 1px solid var(--ln); white-space: nowrap; }
+  .sim .mtable td input, .sim .mtable td select { width: 100%; min-width: 120px; }
+  .sim .neg { color: #A33A2B; }
+  .sim .link { background: none; border: none; color: var(--in); font: inherit; font-weight: 600; cursor: pointer; padding: 8px 0; text-align: left; align-self: flex-start; min-height: 44px; }
+  .sim h3 { margin: 6px 0 0; font-size: 22px; }
+  .sim .turns { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+  .sim .turns li { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: var(--bg); border: 1px solid var(--ln); font-size: 14px; }
+  .sim .mv { margin-left: auto; display: flex; gap: 4px; }
+  .sim .mv button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--ln); background: var(--sf); color: var(--ink); cursor: pointer; }
+  .sim .mv button:disabled { opacity: .3; cursor: default; }
+  .sim .warn { margin: 0; color: #A33A2B; font-weight: 600; }
+  .sim .run { display: flex; flex-direction: column; gap: 18px; }
+  .sim .timeline { display: flex; gap: 4px; flex-wrap: wrap; }
+  .sim .timeline span { flex: 1 0 14px; height: 8px; border-radius: 4px; background: var(--ln); }
+  .sim .timeline .done { background: var(--in); }
+  .sim .timeline .now { background: var(--br); }
+  .sim .card-flat { padding: 20px; border-radius: 16px; background: var(--in); color: var(--on); display: flex; flex-direction: column; gap: 8px; }
+  .sim .card-flat .muted { color: var(--on); opacity: .8; }
+  .sim .card-flat p { margin: 0; }
+  .sim .pot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .sim .pot strong { font-size: 34px; color: var(--oc); }
+  .sim .paylist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+  .sim .paylist li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 6px 6px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--ln); font-size: 14px; }
+  .sim .who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .sim .who .mono { font-size: 12px; }
+  .sim .pill { white-space: nowrap; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #2E7D4F; background: transparent; color: #2E7D4F; font: inherit; font-size: 13px; cursor: pointer; }
+  .sim .pill.late { border-color: #A33A2B; color: #FBF8F2; background: #A33A2B; }
+  .sim .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 0; }
+  .sim .kpis div { padding: 14px 16px; border-radius: 0 12px 12px 0; border-left: 3px solid var(--br); background: var(--bg); }
+  .sim .kpis dt { font-size: 13px; color: var(--mu); }
+  .sim .kpis dd { margin: 0; font-size: 22px; font-weight: 700; color: var(--in); }
+  .sim .kpis dd.small { font-size: 12px; font-weight: 400; }
+  .sim .rate { font-weight: 400; color: var(--mu); }
+  .sim .chart { margin: 0; }
+  .sim .chart svg { width: 100%; max-width: 760px; height: auto; display: block; }
+  .sim .chart .lbl { font-size: 12px; fill: var(--ink); font-family: var(--font-body); }
+  .sim .b-paid { fill: var(--in); }
+  .sim .b-rec { fill: var(--oc); }
+  .sim .key { display: inline-flex; align-items: center; gap: 4px; margin-left: 12px; }
+  .sim .key::before { content: ''; width: 12px; height: 8px; border-radius: 2px; }
+  .sim .key.paid::before { background: var(--in); }
+  .sim .key.rec::before { background: var(--oc); }
+  @media (max-width: 520px) { .sim .panel { padding: 18px; } }
+</style>

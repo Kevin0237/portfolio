@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import MotifBand from '../../components/MotifBand.astro';
+import TontineSimulator from '../../components/TontineSimulator.astro';
+import { langPaths, t, type Lang } from '../../i18n/ui';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const tr = t(lang);
+---
+<Base lang={lang} title={`${tr('nav.lab')} — Kevin Moukam`} description={tr('lab.lead')} current="labo">
+  <section class="section">
+    <div class="container wrap">
+      <div class="titles">
+        <span class="eyebrow">// 02 — {tr('nav.lab').toLowerCase()}</span>
+        <h1 class="h2">{tr('lab.title')}</h1>
+        <p class="lead">{tr('lab.lead')}</p>
+      </div>
+      <TontineSimulator lang={lang} />
+    </div>
+  </section>
+  <MotifBand tone="terre" shift={3} />
+</Base>
+<style>
+  .wrap { display: flex; flex-direction: column; gap: 32px; }
+  .titles { display: flex; flex-direction: column; gap: 10px; }
+</style>

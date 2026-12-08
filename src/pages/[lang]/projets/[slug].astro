@@ -1,0 +1,101 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import Base from '../../../layouts/Base.astro';
+import MotifBand from '../../../components/MotifBand.astro';
+import ProjectCard from '../../../components/ProjectCard.astro';
+import { projects, bySlug, nameOf } from '../../../data/projects';
+import { languages, pick, t, type Lang } from '../../../i18n/ui';
+
+export function getStaticPaths() {
+  return (Object.keys(languages) as Lang[]).flatMap((lang) => projects.map((p) => ({ params: { lang, slug: p.slug } })));
+}
+const lang = Astro.params.lang as Lang;
+const p = bySlug(Astro.params.slug as string)!;
+const tr = t(lang);
+const others = projects.filter((x) => x.slug !== p.slug).slice(0, 3);
+const text = (k: 'problem' | 'audience' | 'role' | 'architecture' | 'challenge' | 'result' | 'next') => (p[k] ? pick(lang, p[k]!) : null);
+---
+<Base lang={lang} title={`${nameOf(p, lang)} — Kevin Moukam`} description={pick(lang, p.summary)} current={`projets/${p.slug}`}>
+  <article>
+    <header class="cs-hero">
+      <div class="container">
+        <a class="back mono" href={getRelativeLocaleUrl(lang, 'projets')}>{tr('projects.back')}</a>
+        <span class="eyebrow">{pick(lang, p.kind)}</span>
+        <h1 class="disp">{nameOf(p, lang)}</h1>
+        <p class="sum">{pick(lang, p.summary)}</p>
+        <div class="ctas">
+          {p.demo && <a class="btn btn-primary" href={p.demo} target="_blank" rel="noopener">{tr('projects.demo')}</a>}
+          {p.code && <a class="btn btn-primary" href={p.code} target="_blank" rel="noopener">{tr('projects.code')}</a>}
+          {!p.demo && !p.code && <span class="soon mono">{tr('projects.soon')}</span>}
+        </div>
+        <dl class="figures reveal">
+          {p.figures.map((f, i) => (
+            <div class="it" style={`transition-delay:${i * 0.12}s`}><dt class="disp">{f.value}</dt><dd>{pick(lang, f.label)}</dd></div>
+          ))}
+        </dl>
+      </div>
+    </header>
+    <MotifBand tone="indigo" shift={2} />
+
+    <div class="container cs-body">
+      <aside class="side">
+        <h2 class="mono small">{tr('cs.stack')}</h2>
+        <ul class="stack">{p.stack.map((s) => <li class="chip">{s}</li>)}</ul>
+      </aside>
+      <div class="main">
+        {text('problem') && <section><h2 class="disp">{tr('cs.problem')}</h2><p>{text('problem')}</p></section>}
+        {text('audience') && <section><h2 class="disp">{tr('cs.audience')}</h2><p>{text('audience')}</p></section>}
+        {text('role') && <section><h2 class="disp">{tr('cs.role')}</h2><p>{text('role')}</p></section>}
+        {p.features && <section><h2 class="disp">{tr('cs.features')}</h2><ul class="feat">{p.features.map((f) => <li>{pick(lang, f)}</li>)}</ul></section>}
+        {text('architecture') && <section><h2 class="disp">{tr('cs.architecture')}</h2><p>{text('architecture')}</p></section>}
+        {p.choices && (
+          <section><h2 class="disp">{tr('cs.choices')}</h2>
+            <div class="choices reveal">{p.choices.map((c, i) => (
+              <div class="choice it" style={`transition-delay:${i * 0.1}s`}><strong class="disp">{pick(lang, c.t)}</strong><span>{pick(lang, c.d)}</span></div>
+            ))}</div>
+          </section>
+        )}
+        {text('challenge') && <section class="callout"><h2 class="disp">{tr('cs.challenge')}</h2><p>{text('challenge')}</p></section>}
+        {text('result') && <section><h2 class="disp">{tr('cs.result')}</h2><p>{text('result')}</p></section>}
+        {text('next') && <section><h2 class="disp">{tr('cs.next')}</h2><p>{text('next')}</p></section>}
+      </div>
+    </div>
+  </article>
+
+  <section class="section others">
+    <div class="container">
+      <h2 class="h2">{tr('cs.other')}</h2>
+      <div class="grid">{others.map((o, i) => <ProjectCard p={o} lang={lang} index={i + 1} />)}</div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cs-hero .container { display: flex; flex-direction: column; gap: 16px; padding-block: 64px 56px; }
+  .back { font-size: 14px; text-decoration: none; }
+  h1 { margin: 0; font-size: clamp(40px, 6vw, 68px); line-height: 1.02; color: var(--in); letter-spacing: -0.02em; }
+  .sum { margin: 0; font-size: 19px; line-height: 1.6; color: var(--mu); max-width: 760px; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+  .soon { font-size: 14px; color: var(--mu); }
+  .figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 12px 0 0; }
+  .figures div { padding: 16px 20px; border-left: 3px solid var(--br); background: var(--sf); border-radius: 0 12px 12px 0; }
+  .figures dt { font-size: 34px; font-weight: 700; color: var(--in); }
+  .figures dd { margin: 0; font-size: 14px; color: var(--mu); }
+  .cs-body { display: flex; flex-wrap: wrap-reverse; gap: 48px; padding-block: 64px; }
+  .side { flex: 1 1 220px; }
+  .side .small { font-size: 13px; color: var(--br); font-weight: 500; margin: 0 0 12px; }
+  .stack { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .main { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 36px; max-width: 760px; }
+  .main h2 { margin: 0 0 10px; font-size: 26px; color: var(--in); }
+  .main p { margin: 0; font-size: 17px; line-height: 1.7; }
+  .feat { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 17px; line-height: 1.6; }
+  .feat li::marker { color: var(--br); }
+  .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .choice { padding: 18px; border-radius: 14px; background: var(--sf); border: 1px solid var(--ln); display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.55; }
+  .choice strong { color: var(--br); font-size: 17px; }
+  .callout { padding: 24px; border-radius: 16px; background: var(--in); color: var(--on); }
+  .callout h2 { color: var(--oc) !important; }
+  .others { background: var(--sf); border-top: 1px solid var(--ln); }
+  .others .container { display: flex; flex-direction: column; gap: 28px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+</style>

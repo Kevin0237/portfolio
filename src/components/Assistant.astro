@@ -1,0 +1,97 @@
+---
+import type { Lang } from '../i18n/ui';
+interface Props { lang: Lang; class?: string; style?: string }
+const { lang, class: cls = '', style } = Astro.props;
+const fr = lang === 'fr';
+const suggestions = fr
+  ? ['Quelles sont ses compétences backend ?', 'Est-il disponible ?', "Parle-moi de HarvestCash"]
+  : ['What are his backend skills?', 'Is he available?', 'Tell me about HarvestCash'];
+const errors = fr
+  ? { not_configured: "L'assistant n'est pas encore activé. Écrivez directement à Kevin depuis la page Contact.", rate_limited: 'Trop de questions en peu de temps. Réessayez dans quelques minutes.', default: "Je n'ai pas pu répondre. Réessayez, ou contactez Kevin directement." }
+  : { not_configured: 'The assistant is not switched on yet. Write to Kevin directly from the Contact page.', rate_limited: 'Too many questions in a short time. Try again in a few minutes.', default: 'I could not answer. Try again, or contact Kevin directly.' };
+---
+<aside class={`assistant ${cls}`} style={style} aria-label={fr ? 'Assistant IA' : 'AI assistant'} data-errors={JSON.stringify(errors)} data-lang={lang}>
+  <div class="as-head">
+    <span class="avatar">KM</span>
+    <div><strong>{fr ? 'Assistant de Kevin' : "Kevin's assistant"}</strong><span class="mono">IA · FR / EN</span></div>
+  </div>
+  <div class="as-body">
+    <div class="log" aria-live="polite">
+      <p class="msg bot">{fr ? 'Bonjour ! Posez-moi une question sur le parcours, les projets ou la disponibilité de Kevin.' : "Hello! Ask me about Kevin's background, projects or availability."}</p>
+    </div>
+    <div class="sugg">{suggestions.map((s) => <button type="button" data-q={s}>{s}</button>)}</div>
+    <form class="ask">
+      <label class="sr-only" for="ask-input">{fr ? 'Votre question' : 'Your question'}</label>
+      <input id="ask-input" type="text" maxlength="500" autocomplete="off" placeholder={fr ? 'Posez une question sur Kevin…' : 'Ask something about Kevin…'} />
+      <button type="submit" aria-label={fr ? 'Envoyer' : 'Send'}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      </button>
+    </form>
+    <p class="note mono">{fr ? 'Réponses générées par IA à partir du profil de Kevin.' : "AI-generated answers based on Kevin's profile."}</p>
+  </div>
+</aside>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.assistant').forEach((box) => {
+    const log = box.querySelector('.log')!;
+    const form = box.querySelector('form')!;
+    const input = box.querySelector('input')!;
+    const errors = JSON.parse(box.dataset.errors || '{}');
+    const history: { role: 'user' | 'model'; text: string }[] = [];
+    let busy = false;
+
+    const add = (text: string, who: 'me' | 'bot', extra = '') => {
+      const p = document.createElement('p');
+      p.className = `msg ${who} ${extra}`.trim();
+      p.textContent = text;
+      log.appendChild(p);
+      log.scrollTop = log.scrollHeight;
+      return p;
+    };
+
+    async function ask(q: string) {
+      if (busy || !q.trim()) return;
+      busy = true;
+      add(q, 'me');
+      const wait = add('…', 'bot', 'wait');
+      try {
+        const res = await fetch('/api/assistant', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ question: q, history }) });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.answer) {
+          wait.textContent = data.answer; wait.classList.remove('wait');
+          history.push({ role: 'user', text: q }, { role: 'model', text: data.answer });
+        } else {
+          wait.textContent = errors[data.error] || errors.default; wait.classList.replace('wait', 'err');
+        }
+      } catch {
+        wait.textContent = errors.default; wait.classList.replace('wait', 'err');
+      }
+      busy = false;
+    }
+
+    form.addEventListener('submit', (e) => { e.preventDefault(); const q = input.value; input.value = ''; ask(q); });
+    box.querySelectorAll<HTMLButtonElement>('[data-q]').forEach((b) => b.addEventListener('click', () => ask(b.dataset.q!)));
+  });
+</script>
+
+<style>
+  .assistant { position: relative; background: var(--sf); border: 1px solid var(--ln); border-radius: 18px; overflow: hidden; box-shadow: 0 24px 48px -28px rgba(30, 45, 92, .45); display: flex; flex-direction: column; }
+  .as-head { display: flex; gap: 12px; align-items: center; padding: 16px 18px; background: var(--indigo); color: #FBF8F2; }
+  .as-head div { display: flex; flex-direction: column; }
+  .as-head .mono { font-size: 12px; opacity: .85; }
+  .avatar { width: 44px; height: 44px; border-radius: 999px; background: var(--brS); color: var(--br); display: flex; align-items: center; justify-content: center; font-weight: 700; }
+  .as-body { padding: 16px 18px 14px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.5; }
+  .log { display: flex; flex-direction: column; gap: 10px; max-height: 260px; overflow-y: auto; }
+  .log :global(.msg) { margin: 0; padding: 10px 14px; max-width: 92%; white-space: pre-line; }
+  .log :global(.me) { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: var(--br); color: var(--on); }
+  .log :global(.bot) { border-radius: 14px 14px 14px 4px; background: var(--inS); color: var(--ink); }
+  .log :global(.wait) { opacity: .7; }
+  .log :global(.err) { background: var(--brS); }
+  .sugg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sugg button { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--ln); background: var(--bg); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
+  .sugg button:hover { border-color: var(--in); }
+  .ask { display: flex; gap: 8px; }
+  .ask input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--ln); background: var(--bg); color: var(--ink); font: inherit; }
+  .ask button { width: 44px; height: 44px; border-radius: 10px; border: none; background: var(--br); color: var(--on); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .note { margin: 0; font-size: 11px; color: var(--mu); }
+</style>

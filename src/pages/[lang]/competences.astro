@@ -1,0 +1,55 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import Base from '../../layouts/Base.astro';
+import MotifBand from '../../components/MotifBand.astro';
+import { skills } from '../../data/profile';
+import { bySlug, nameOf } from '../../data/projects';
+import { langPaths, pick, t, type Lang } from '../../i18n/ui';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const tr = t(lang);
+const label = (n: string | { fr: string; en: string }) => (typeof n === 'string' ? n : pick(lang, n));
+---
+<Base lang={lang} title={`${tr('nav.skills')} — Kevin Moukam`} description={tr('skills.lead')} current="competences">
+  <section class="section">
+    <div class="container col">
+      <span class="eyebrow">// 03 — {tr('nav.skills').toLowerCase()}</span>
+      <h1 class="h2">{tr('skills.title')}</h1>
+      <p class="lead">{tr('skills.lead')}</p>
+      <div class="groups reveal">
+        {skills.map((g, gi) => (
+          <section class="card group it" style={`transition-delay:${gi * 0.1}s`}>
+            <h2 class="disp">{pick(lang, g.group)}</h2>
+            <ul>
+              {g.items.map((i) => (
+                <li>
+                  <span class="n">{label(i.n)}</span>
+                  <span class="used">
+                    {i.used.length === 0
+                      ? <span class="mono muted">{tr('skills.training')}</span>
+                      : i.used.map((s) => { const p = bySlug(s)!; return <a class="mono" href={getRelativeLocaleUrl(lang, `projets/${s}`)}>{nameOf(p, lang)}</a>; })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+  <MotifBand tone="terre" shift={4} />
+</Base>
+<style>
+  .col { display: flex; flex-direction: column; gap: 14px; }
+  .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-top: 20px; }
+  .group { padding: 24px; }
+  .group h2 { margin: 0 0 14px; font-size: 21px; color: var(--in); }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  li { display: flex; flex-direction: column; gap: 4px; padding: 10px 0; border-bottom: 1px dashed var(--ln); }
+  li:last-child { border-bottom: none; }
+  .n { font-weight: 600; }
+  .used { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; }
+  .used a { color: var(--br); }
+  .muted { color: var(--mu); }
+</style>

@@ -1,0 +1,112 @@
+---
+import Base from '../../layouts/Base.astro';
+import MotifBand from '../../components/MotifBand.astro';
+import { experiences, education, certifications } from '../../data/profile';
+import { langPaths, pick, t, type Lang } from '../../i18n/ui';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const tr = t(lang);
+// Frise : expériences et formations mêlées, de la plus récente à la plus ancienne.
+const overview = [
+  { kind: 'exp', date: experiences[0].date, title: experiences[0].role, place: experiences[0].org, href: '#exp-jg-dev' },
+  { kind: 'edu', date: education[0].date, title: education[0].title, place: education[0].school, href: '#edu-master' },
+  { kind: 'edu', date: education[1].date, title: education[1].title, place: education[1].school, href: '#edu-btech' },
+  { kind: 'exp', date: experiences[1].date, title: experiences[1].role, place: experiences[1].org, href: '#exp-saveur' },
+  { kind: 'edu', date: education[2].date, title: education[2].title, place: education[2].school, href: '#edu-hnd' },
+  { kind: 'exp', date: experiences[2].date, title: experiences[2].role, place: experiences[2].org, href: '#exp-jg-stage' },
+  { kind: 'edu', date: education[3].date, title: education[3].title, place: education[3].school, href: '#edu-gce' },
+];
+const kindLabel = (k: string) => (lang === 'fr' ? (k === 'exp' ? 'Expérience' : 'Formation') : (k === 'exp' ? 'Experience' : 'Education'));
+---
+<Base lang={lang} title={`${tr('nav.path')} — Kevin Moukam`} description={tr('path.lead')} current="parcours">
+  <section class="section">
+    <div class="container top">
+      <div class="col">
+        <span class="eyebrow">// 04 — {tr('nav.path').toLowerCase()}</span>
+        <h1 class="h2">{tr('path.title')}</h1>
+        <p class="lead">{tr('path.lead')}</p>
+        <nav class="jump" aria-label={tr('path.overview')}>
+          <a href="#experiences">{tr('path.exp')}</a><a href="#formations">{tr('path.edu')}</a><a href="#certifications">{tr('path.cert')}</a>
+        </nav>
+      </div>
+      <div class="timeline reveal">
+        <div class="line"></div>
+        <ol>
+          {overview.map((e, i) => (
+            <li class="it" style={`transition-delay:${0.15 + i * 0.1}s`}>
+              <span class="dot" aria-hidden="true"></span>
+              <span class="mono meta">{pick(lang, e.date)} · {kindLabel(e.kind)}</span>
+              <a class="disp ttl" href={e.href}>{pick(lang, e.title)}</a>
+              <span class="place">{e.place}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <MotifBand tone="indigo" shift={1} />
+
+  <section class="section alt" id="experiences">
+    <div class="container col">
+      <h2 class="h2">{tr('path.exp')}</h2>
+      {experiences.map((e) => (
+        <article class="card entry" id={`exp-${e.id}`}>
+          <header><span class="mono meta">{pick(lang, e.date)}</span><h3 class="disp">{pick(lang, e.role)}</h3><span class="place">{e.org}</span></header>
+          <ul class="missions">{e.missions.map((m) => <li>{pick(lang, m)}</li>)}</ul>
+          {e.learned && <p class="learned"><strong>{tr('path.learned')} :</strong> {pick(lang, e.learned)}</p>}
+          {e.tools.length > 0 && <ul class="chips" aria-label={tr('path.tools')}>{e.tools.map((x) => <li class="chip">{x}</li>)}</ul>}
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section" id="formations">
+    <div class="container col">
+      <h2 class="h2">{tr('path.edu')}</h2>
+      {education.map((e) => (
+        <article class="card entry" id={`edu-${e.id}`}>
+          <header><span class="mono meta">{pick(lang, e.date)}</span><h3 class="disp">{pick(lang, e.title)}</h3><span class="place">{e.school}</span></header>
+          {e.details.length > 0 && <ul class="missions">{e.details.map((m) => <li>{pick(lang, m)}</li>)}</ul>}
+          {e.subjects && <><span class="mono small">{tr('path.subjects')}</span><ul class="chips">{e.subjects.map((x) => <li class="chip">{x}</li>)}</ul></>}
+        </article>
+      ))}
+      <h2 class="h2" id="certifications">{tr('path.cert')}</h2>
+      {certifications.map((c) => (
+        <article class="card entry"><header><span class="mono meta">{pick(lang, c.status)}</span><h3 class="disp">{c.title}</h3><span class="place">{pick(lang, c.via)}</span></header></article>
+      ))}
+    </div>
+  </section>
+  <MotifBand tone="terre" shift={5} />
+</Base>
+<style>
+  .top { display: flex; flex-wrap: wrap; gap: 48px; }
+  .top > .col { flex: 1 1 320px; }
+  .col { display: flex; flex-direction: column; gap: 16px; }
+  .jump { display: flex; flex-wrap: wrap; gap: 8px 18px; font-weight: 600; }
+  .jump a { padding: 10px 0; }
+  .timeline { flex: 999 1 520px; min-width: 0; position: relative; padding-left: 36px; }
+  .line { position: absolute; left: 9px; top: 6px; bottom: 6px; width: 3px; background: var(--in); border-radius: 2px; transform-origin: top; transform: scaleY(0); transition: transform 1.6s ease; }
+  .timeline.is-on .line { transform: scaleY(1); }
+  ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 24px; }
+  li { position: relative; display: flex; flex-direction: column; gap: 3px; }
+  .dot { position: absolute; left: -33px; top: 4px; width: 14px; height: 14px; border-radius: 3px; transform: rotate(45deg); background: var(--bg); border: 3px solid var(--br); }
+  .meta { font-size: 13px; color: var(--br); }
+  .ttl { font-size: 19px; font-weight: 700; color: var(--ink); text-decoration: none; }
+  .ttl:hover { color: var(--in); }
+  .place { font-size: 15px; color: var(--mu); }
+  .alt { background: var(--sf); }
+  .entry { padding: 26px; display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 90px; }
+  .entry header { display: flex; flex-direction: column; gap: 4px; }
+  .entry h3 { margin: 0; font-size: 22px; color: var(--in); }
+  .missions { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; line-height: 1.6; }
+  .missions li { display: list-item; }
+  .missions li::marker { color: var(--br); }
+  .learned { margin: 0; }
+  .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips li { display: inline-flex; }
+  .small { font-size: 12px; color: var(--mu); }
+  #certifications { margin-top: 24px; scroll-margin-top: 90px; }
+  @media (prefers-reduced-motion: reduce) { .line { transform: none; transition: none; } }
+</style>

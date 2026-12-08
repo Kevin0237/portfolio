@@ -1,0 +1,45 @@
+---
+import { block } from '../lib/motifs';
+interface Props { label: string }
+const { label } = Astro.props;
+const { parts, frames } = block(3, 2);
+const colors = ['#FBF8F2', '#FBF8F2', '#C98B55', '#FBF8F2', '#C98B55', '#FBF8F2'];
+---
+<div id="loader" role="status" aria-label={label} hidden>
+  <svg viewBox="0 0 300 200" aria-hidden="true">
+    <path d={frames} fill="none" stroke="#FBF8F2" stroke-opacity="0.35" stroke-width="1.5" />
+    {parts.map((d, i) => (
+      <path class="draw-now" pathLength="1" d={d} fill="none" stroke={colors[i]} stroke-width="2.2"
+        stroke-linecap="round" style={`animation-delay:${i * 0.15}s`} />
+    ))}
+  </svg>
+  <span class="logo disp">KM</span>
+  <span class="bar"><span></span></span>
+</div>
+
+<script is:inline>
+  // Écran de chargement : une seule fois par visite, jamais si l'utilisateur réduit les animations.
+  (function () {
+    var el = document.getElementById('loader');
+    if (!el) return;
+    var seen = false;
+    try { seen = sessionStorage.getItem('km-loader') === '1'; } catch (e) {}
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (seen || reduce) return;
+    el.hidden = false;
+    try { sessionStorage.setItem('km-loader', '1'); } catch (e) {}
+    setTimeout(function () { el.classList.add('leave'); }, 2100);
+    setTimeout(function () { el.remove(); }, 3000);
+  })();
+</script>
+
+<style>
+  #loader { position: fixed; inset: 0; z-index: 100; background: var(--indigo); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; transition: transform .8s cubic-bezier(.7, 0, .2, 1); }
+  #loader[hidden] { display: none; }
+  #loader.leave { transform: translateY(-100%); }
+  svg { width: min(420px, 80vw); height: auto; }
+  .logo { width: 52px; height: 52px; border-radius: 12px; background: #FBF8F2; color: var(--indigo); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 22px; }
+  .bar { width: 200px; height: 3px; background: rgba(251, 248, 242, .2); border-radius: 2px; overflow: hidden; }
+  .bar span { display: block; height: 100%; background: #C98B55; transform-origin: left; animation: grow 2s ease-in-out forwards; }
+  @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+</style>

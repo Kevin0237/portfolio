@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro';
+import MotifBand from '../../components/MotifBand.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { projects, catLabels } from '../../data/projects';
+import { langPaths, pick, t, type Lang } from '../../i18n/ui';
+
+export const getStaticPaths = langPaths;
+const lang = Astro.params.lang as Lang;
+const tr = t(lang);
+const cats = Object.keys(catLabels) as (keyof typeof catLabels)[];
+---
+<Base lang={lang} title={`${tr('nav.projects')} — Kevin Moukam`} description={tr('projects.lead')} current="projets">
+  <section class="section">
+    <div class="container stack-v">
+      <div class="head">
+        <div class="titles">
+          <span class="eyebrow">// 01 — {tr('nav.projects').toLowerCase()}</span>
+          <h1 class="h2">{tr('projects.title')}</h1>
+          <p class="lead">{tr('projects.lead')}</p>
+        </div>
+        <div class="filters" role="group" aria-label={tr('projects.filter')}>
+          {cats.map((c, i) => (
+            <button type="button" data-filter={c} aria-pressed={i === 0 ? 'true' : 'false'}>{pick(lang, catLabels[c])}</button>
+          ))}
+        </div>
+      </div>
+      <div class="grid" id="project-grid">
+        {projects.map((p, i) => <ProjectCard p={p} lang={lang} index={i} />)}
+      </div>
+    </div>
+  </section>
+  <MotifBand tone="terre" shift={1} />
+</Base>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const cards = document.querySelectorAll<HTMLElement>('#project-grid [data-cat]');
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    const f = b.dataset.filter;
+    buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    cards.forEach((c) => { c.hidden = !(f === 'all' || c.dataset.cat === f); });
+  }));
+</script>
+
+<style>
+  .stack-v { display: flex; flex-direction: column; gap: 36px; }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px; }
+  .titles { display: flex; flex-direction: column; gap: 10px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filters button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--ln); background: var(--sf); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+  .filters button[aria-pressed='true'] { background: var(--in); border-color: var(--in); color: var(--on); font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
+  .grid > :global([hidden]) { display: none !important; }
+</style>

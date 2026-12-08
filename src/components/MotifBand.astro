@@ -1,0 +1,20 @@
+---
+import { band } from '../lib/motifs';
+interface Props { tone?: 'indigo' | 'terre'; shift?: number }
+const { tone = 'indigo', shift = 0 } = Astro.props;
+const { a, b, frames } = band(15, shift);
+const bg = tone === 'indigo' ? 'var(--indigo)' : 'var(--terre)';
+const main = tone === 'indigo' ? '#FBF8F2' : '#F4EDE1';
+const accent = tone === 'indigo' ? '#C98B55' : '#E9C29A';
+---
+<div class="band reveal" style={`background:${bg}`} aria-hidden="true">
+  <svg viewBox="0 0 1500 100" preserveAspectRatio="xMidYMid slice">
+    <path d={frames} fill="none" stroke={main} stroke-opacity="0.3" stroke-width="1.5" />
+    <path class="dw" pathLength="1" d={a} fill="none" stroke={main} stroke-width="2.2" stroke-linecap="round" />
+    <path class="dw" pathLength="1" d={b} fill="none" stroke={accent} stroke-width="2.2" stroke-linecap="round" style="transition-delay:.4s" />
+  </svg>
+</div>
+<style>
+  .band { line-height: 0; }
+  svg { display: block; width: 100%; height: 88px; }
+</style>

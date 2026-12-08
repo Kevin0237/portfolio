@@ -1,0 +1,48 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { nameOf, type Project } from '../data/projects';
+import { block } from '../lib/motifs';
+import { pick, t, type Lang } from '../i18n/ui';
+interface Props { p: Project; lang: Lang; index?: number }
+const { p, lang, index = 0 } = Astro.props;
+const tr = t(lang);
+const thumb = block(4, 2, index);
+const thumbD = thumb.parts.join('');
+const caseUrl = getRelativeLocaleUrl(lang, `projets/${p.slug}`);
+---
+<article class="card pcard" data-cat={p.cat}>
+  <a class="thumb" href={caseUrl} tabindex="-1" aria-hidden="true">
+    <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice"><path d={thumbD} fill="none" stroke="#FBF8F2" stroke-width="1.6" stroke-linecap="round" /></svg>
+    <span class="mono">{nameOf(p, lang)}</span>
+  </a>
+  <div class="body">
+    <span class="eyebrow kind">{pick(lang, p.kind)}</span>
+    <h3 class="disp"><a href={caseUrl}>{nameOf(p, lang)}</a></h3>
+    <p>{pick(lang, p.summary)}</p>
+    <ul class="stack" aria-label={tr('cs.stack')}>
+      {p.stack.slice(0, 6).map((s) => <li class="chip">{s}</li>)}
+    </ul>
+    <div class="links">
+      <a href={caseUrl}>{tr('projects.case')} →</a>
+      {p.demo && <a href={p.demo} target="_blank" rel="noopener" class="alt">{tr('projects.demo')}</a>}
+      {p.code && <a href={p.code} target="_blank" rel="noopener" class="alt">{tr('projects.code')}</a>}
+      {!p.demo && !p.code && <span class="soon mono">{tr('projects.soon')}</span>}
+    </div>
+  </div>
+</article>
+<style>
+  .pcard { display: flex; flex-direction: column; overflow: hidden; }
+  .thumb { position: relative; height: 180px; background: var(--indigo); display: flex; align-items: center; justify-content: center; overflow: hidden; text-decoration: none; }
+  .thumb svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .35; transition: transform .6s; }
+  .pcard:hover .thumb svg { transform: scale(1.06); }
+  .thumb span { position: relative; color: #FBF8F2; background: var(--indigo); padding: 6px 12px; border-radius: 6px; font-size: 14px; }
+  .body { padding: 22px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .kind { font-size: 12px; }
+  h3 { margin: 0; font-size: 23px; }
+  h3 a { color: var(--ink); text-decoration: none; }
+  p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--mu); flex: 1; }
+  .stack { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .links { display: flex; flex-wrap: wrap; gap: 16px; font-weight: 600; font-size: 15px; padding-top: 4px; }
+  .links .alt { color: var(--br); }
+  .soon { font-size: 13px; color: var(--mu); font-weight: 400; }
+</style>

@@ -1,0 +1,55 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { languages, pages, t, type Lang } from '../i18n/ui';
+interface Props { lang: Lang; current?: string }
+const { lang, current = '' } = Astro.props;
+const tr = t(lang);
+const other = (Object.keys(languages) as Lang[]).filter((l) => l !== lang);
+---
+<header class="site-header">
+  <nav class="container" aria-label={tr('nav.main')}>
+    <a class="brand" href={getRelativeLocaleUrl(lang, '')}>
+      <span class="logo disp">KM</span>
+      <span class="disp name">Kevin Moukam</span>
+    </a>
+    <div class="links">
+      {pages.map((p) => (
+        <a href={getRelativeLocaleUrl(lang, p.path)} aria-current={current === p.path || current.startsWith(p.path + '/') ? 'page' : undefined}>{tr(p.key)}</a>
+      ))}
+      <div class="langs mono">
+        <span class="active" aria-current="true">{lang.toUpperCase()}</span>
+        {other.map((l) => (
+          <a href={getRelativeLocaleUrl(l, current)} hreflang={l} lang={l}>{l.toUpperCase()}</a>
+        ))}
+      </div>
+      <button type="button" class="theme" id="theme-toggle" aria-label={tr('theme.toggle')}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<script>
+  const btn = document.getElementById('theme-toggle');
+  btn?.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('km-theme', next); } catch {}
+  });
+</script>
+
+<style>
+  .site-header { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--ln); }
+  nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding-block: 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+  .logo { width: 40px; height: 40px; border-radius: 10px; background: var(--in); color: var(--on); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 17px; }
+  .name { font-weight: 700; font-size: 17px; }
+  .links { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; font-size: 15px; font-weight: 500; }
+  .links > a { color: var(--ink); text-decoration: none; padding-block: 10px; }
+  .links > a[aria-current='page'] { color: var(--in); box-shadow: inset 0 -2px 0 var(--br); }
+  .langs { display: flex; border: 1px solid var(--ln); border-radius: 999px; overflow: hidden; font-size: 13px; }
+  .langs > * { padding: 8px 12px; text-decoration: none; color: var(--mu); }
+  .langs .active { background: var(--ink); color: var(--bg); }
+  @media (max-width: 720px) { .site-header { position: static; } .links { gap: 6px 16px; } }
+  .theme { width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--ln); background: var(--sf); color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+</style>
