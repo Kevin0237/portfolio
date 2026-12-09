@@ -278,11 +278,11 @@ export const projects: Project[] = [
       fr: "Une application mobile gamifiée pour mieux suivre une hypertension : mesures régulières, prise du traitement et motivation dans la durée.",
       en: 'A gamified mobile app for managing hypertension: regular readings, medication adherence and long-term motivation.',
     },
-    stack: ['React Native', 'Node.js', 'Express', 'Python', 'Flask', 'Scikit-learn', 'PostgreSQL'],
+    stack: ['Python', 'Flask', 'Scikit-learn', 'Node.js', 'Express', 'MQTT', 'PostgreSQL', 'React Native'],
     code: 'https://github.com/Kevin0237/hypertension-hero',
     figures: [
       { value: '4', label: { fr: 'microservices', en: 'microservices' } },
-      { value: '2', label: { fr: 'services réalisés par moi', en: 'services built by me' } },
+      { value: '2 + 1', label: { fr: 'services réalisés par moi (ML, IoT) + la passerelle', en: 'services built by me (ML, IoT) + the gateway' } },
       { value: '2', label: { fr: 'développeurs', en: 'developers' } },
     ],
     problem: {
@@ -290,8 +290,8 @@ export const projects: Project[] = [
       en: 'Hypertension is treated over the long term, but many patients skip readings or medication. The project uses game mechanics and AI to keep them engaged.',
     },
     role: {
-      fr: "Projet de fin d'études de mon BTech, à deux. J'ai développé le service de Gamification et le service de Machine Learning.",
-      en: 'Final project of my BTech, as a team of two. I built the Gamification service and the Machine Learning service.',
+      fr: "Projet de fin d'études de mon BTech, à deux. J'ai développé le service de Machine Learning (modèles, entraînement, API Flask, tests unitaires), le service IoT et données de santé (mesures, appairage des tensiomètres, MQTT, appels au service ML) et la passerelle API qui relie les services. Ma binôme a réalisé les services d'identité et de gamification.",
+      en: 'Final project of my BTech, as a team of two. I built the Machine Learning service (models, training, Flask API, unit tests), the IoT and health-data service (readings, monitor pairing, MQTT, calls to the ML service) and the API gateway connecting the services. My teammate built the identity and gamification services.',
     },
     features: [
       { fr: 'Gamification : points, niveaux, séries, badges, quêtes hebdomadaires, classement', en: 'Gamification: points, levels, streaks, badges, weekly quests, leaderboard' },
@@ -304,8 +304,8 @@ export const projects: Project[] = [
       en: 'Four independent microservices (identity, health data, machine learning, gamification) behind a gateway, communicating through REST APIs and events. React Native (Expo) mobile app and React admin dashboard.',
     },
     result: {
-      fr: 'Services d’identité et de gamification fonctionnels, back-office connecté (juin 2026). Code ouvert sur GitHub.',
-      en: 'Identity and gamification services working, admin dashboard connected (June 2026). Open source on GitHub.',
+      fr: 'Projet soutenu et validé. Les quatre services et la passerelle fonctionnent ensemble en local, avec le back-office connecté (juin 2026). Modèles entraînés sur des données synthétiques. Code public sur GitHub, avec la répartition du travail.',
+      en: 'Project defended and approved. All four services and the gateway run together locally, with the admin dashboard connected (June 2026). Models trained on synthetic data. Public code on GitHub, with the split of work.',
     },
   },
 ];

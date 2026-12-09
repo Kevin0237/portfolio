@@ -20,7 +20,9 @@ npm run dev
 - `/labo/` : simulateur de tontine
 - `/competences/`, `/parcours/`, `/contact/`
 
+## Assistant IA
+Fonction serveur `src/pages/api/assistant.ts` (API Gemini). Elle répond uniquement à partir des données du site (`src/lib/knowledge.ts`). Variable d'environnement à définir sur Vercel : `GEMINI_API_KEY`.
+
 ## À venir
-- Assistant IA (API Gemini, fonction serveur Vercel)
 - Envoi du formulaire de contact (pour l'instant : ouvre la messagerie)
-- Captures d'écran et liens des démos
+- Captures d'écran des démos
