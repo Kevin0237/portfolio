@@ -16,7 +16,7 @@ export interface Project {
   code?: string;
   /** Lien non public pour l'instant (raison affichée nulle part, sert de rappel). */
   pending?: string;
-  figures: { value: string; label: L }[];
+  figures: { value: string | L; label: L }[];
   problem?: L;
   audience?: L;
   role?: L;
@@ -49,9 +49,9 @@ export const projects: Project[] = [
     stack: ['React', 'TypeScript', 'Express', 'PostgreSQL', 'Supabase', 'CinetPay', 'Stripe', 'Didit', 'Gemini'],
     demo: 'https://harvest-cash-frontend.vercel.app/app',
     figures: [
-      { value: '600+', label: { fr: 'tests côté serveur', en: 'server-side tests' } },
-      { value: '100+', label: { fr: "tests d'interface", en: 'interface tests' } },
-      { value: '5', label: { fr: 'services externes intégrés', en: 'external services integrated' } },
+      { value: 'FCFA · EUR', label: { fr: 'deux devises dans le même portefeuille', en: 'two currencies in one wallet' } },
+      { value: { fr: 'En test', en: 'In testing' }, label: { fr: 'sans argent réel pour l’instant', en: 'no real money yet' } },
+      { value: { fr: 'Présentée', en: 'Presented' }, label: { fr: 'à une association partenaire', en: 'to a partner association' } },
     ],
     problem: {
       fr: "Les membres, surtout dans la diaspora, épargnent, cotisent et soutiennent leurs proches à distance. L'argent passe de main en main ou par des transferts, le suivi reste informel et chacun voit mal ce qu'il a payé et ce qu'il doit.",
@@ -87,8 +87,8 @@ export const projects: Project[] = [
       en: 'Never lose money or pay twice. Every payment is reserved before it runs, the wallet has a single write path, and I re-check with the provider instead of trusting the incoming notification. I also found that my scheduled-job lock blocked nothing, and rebuilt it in the database.',
     },
     result: {
-      fr: 'En ligne en version de test, sans argent réel. Développement commencé fin juillet 2026, avec plus de 600 tests côté serveur et plus de 100 tests d’interface.',
-      en: 'Live in test mode, with no real money. Development started in late July 2026, with 600+ server-side tests and 100+ interface tests.',
+      fr: 'En ligne en version de test, sans argent réel, et présentée à une association partenaire. Développement commencé fin juillet 2026, avec des tests automatisés côté serveur et côté interface.',
+      en: 'Live in test mode with no real money, and presented to a partner association. Development started in late July 2026, with automated server and interface tests.',
     },
     next: {
       fr: 'Passer en production (hébergement payant, accès réel à CinetPay) et tester avec de vrais utilisateurs. Avec le recul, je séparerais dès le début la base de test de la base en ligne.',
@@ -107,9 +107,8 @@ export const projects: Project[] = [
     stack: ['React', 'TypeScript', 'Express', 'PostgreSQL', 'Supabase', 'PWA'],
     demo: 'https://web-six-pi-hfpnc3zb7u.vercel.app/app',
     figures: [
-      { value: '750+', label: { fr: 'tests côté serveur', en: 'server-side tests' } },
-      { value: '300+', label: { fr: "tests d'interface", en: 'interface tests' } },
       { value: '0', label: { fr: 'sortie d’argent possible par une seule personne', en: 'ways for one person alone to take money out' } },
+      { value: { fr: 'En test', en: 'In testing' }, label: { fr: 'présenté à une association partenaire', en: 'presented to a partner association' } },
     ],
     problem: {
       fr: "Les associations travaillent avec des cahiers, des tableurs et des groupes de discussion. Le problème est rarement le calcul, c'est la confiance : une seule personne tient la caisse et le cahier, ou un écrit est corrigé discrètement. J'ai précisé ces constats avec une association et son bureau.",
@@ -145,8 +144,8 @@ export const projects: Project[] = [
       en: 'Make sure nobody can take money out alone or erase a trace. Rights belong to board seats, not people, and the database refuses what the rules forbid. Offline, each entry sent later is recorded only once.',
     },
     result: {
-      fr: "En ligne en version de test, avec plus de 750 tests côté serveur et plus de 300 tests d'interface.",
-      en: 'Live in test mode, with 750+ server-side tests and 300+ interface tests.',
+      fr: "En ligne en version de test et présenté à une association partenaire, avec des tests automatisés côté serveur et côté interface.",
+      en: 'Live in test mode and presented to a partner association, with automated server and interface tests.',
     },
     next: {
       fr: 'Un essai en conditions réelles sur le terrain, une seconde étape de connexion pour les responsables et une base de données séparée de celle de l’application.',
@@ -158,29 +157,29 @@ export const projects: Project[] = [
     name: 'Gestion de buanderie',
     nameEn: 'Laundry management',
     cat: 'metier',
-    kind: { fr: 'Outil métier · hôtellerie · client de J&G Consulting', en: 'Business tool · hospitality · J&G Consulting client' },
+    kind: { fr: 'Outil métier · hôtellerie · réalisé chez J&G Consulting', en: 'Business tool · hospitality · built at J&G Consulting' },
     summary: {
-      fr: "Le suivi du linge d'un groupe hôtelier (deux hôtels et une buanderie centrale), sur tablettes partagées avec un code PIN par personne.",
-      en: 'Linen tracking for a hotel group (two hotels and a central laundry), on shared tablets with a personal PIN.',
+      fr: "Le suivi du linge d'un groupe hôtelier (deux hôtels et une buanderie centrale), demandé par le personnel de la buanderie, sur tablettes partagées avec un code PIN par personne.",
+      en: 'Linen tracking for a hotel group (two hotels and a central laundry), requested by the laundry staff, on shared tablets with a personal PIN.',
     },
     stack: ['React', 'TypeScript', 'Node.js', 'Express', 'Supabase', 'Vercel', 'Render'],
     pending: "L'adresse de la démo contient le nom du client : à renommer avant de la publier.",
     figures: [
-      { value: '35', label: { fr: 'livraisons successives', en: 'successive releases' } },
-      { value: '110', label: { fr: 'règles métier', en: 'business rules' } },
-      { value: '128', label: { fr: 'scénarios testés automatiquement', en: 'automatically tested scenarios' } },
+      { value: '8', label: { fr: 'rôles, des buandiers à l’administrateur', en: 'roles, from laundry workers to admin' } },
+      { value: '3', label: { fr: 'sites : deux hôtels et une buanderie centrale', en: 'sites: two hotels and a central laundry' } },
+      { value: 'PIN', label: { fr: 'connexion sur tablettes partagées', en: 'sign-in on shared tablets' } },
     ],
     problem: {
       fr: "Le groupe suivait son linge sur des bordereaux papier, des fichiers Excel et un groupe WhatsApp. Personne ne connaissait le stock réel de chaque hôtel. Quand du linge manquait au retour, l'écart était corrigé « à la main » sans trace. Les pertes, les produits lessiviels et le travail des équipes n'étaient ni mesurés ni contrôlés.",
       en: 'The group tracked linen with paper slips, Excel files and a WhatsApp group. Nobody knew each hotel’s real stock. When linen went missing, the gap was fixed “by hand” with no trace. Losses, detergents and team work were neither measured nor controlled.',
     },
     audience: {
-      fr: "Une douzaine de rôles sur trois sites : lingères et gouvernantes dans les hôtels ; buandiers en équipes du matin et du soir avec un chef d'équipe, couturière, chauffeur, comptable matières et responsable à la buanderie ; un administrateur.",
-      en: 'About twelve roles across three sites: linen staff and housekeepers in the hotels; morning and evening laundry teams with a shift lead, seamstress, driver, stock accountant and manager at the laundry; an administrator.',
+      fr: "Huit rôles sur trois sites : lingères et gouvernantes dans les hôtels ; buandiers (équipes du matin et du soir), couturière, chauffeur, comptable matières et responsable à la buanderie ; un administrateur.",
+      en: 'Eight roles across three sites: linen keepers and housekeepers in the hotels; laundry workers (morning and evening shifts), seamstress, driver, stock accountant and manager at the laundry; an administrator.',
     },
     role: {
-      fr: "Porteur du projet de bout en bout. J'ai analysé le fonctionnement existant et rédigé le cahier des charges (règles métier, rôles, écrans). J'ai piloté le développement avec un agent de codage IA, étape par étape : plan validé, puis code, puis tests. J'ai testé chaque livraison, mis l'application en ligne, l'ai présentée au personnel et à la direction, puis l'ai fait évoluer selon leurs retours.",
-      en: 'I owned the project end to end. I analysed the existing process and wrote the specification (business rules, roles, screens). I directed development with an AI coding agent, step by step: approved plan, then code, then tests. I tested every release, deployed the app, presented it to staff and management, and evolved it from their feedback.',
+      fr: "Porteur du projet de bout en bout, à la demande du personnel de la buanderie. J'ai analysé le fonctionnement existant et rédigé le cahier des charges (règles métier, rôles, écrans). J'ai développé l'application étape par étape : plan validé, puis code, puis tests. J'ai testé chaque livraison, mis l'application en ligne, l'ai présentée au personnel et à la direction, puis l'ai fait évoluer selon leurs retours.",
+      en: 'I owned the project end to end, at the laundry staff’s request. I analysed the existing process and wrote the specification (business rules, roles, screens). I built the app step by step: approved plan, then code, then tests. I tested every release, deployed the app, presented it to staff and management, and evolved it from their feedback.',
     },
     features: [
       { fr: 'Bordereaux numériques signés par PIN pour chaque mouvement de linge', en: 'PIN-signed digital slips for every linen movement' },
@@ -192,8 +191,8 @@ export const projects: Project[] = [
       { fr: 'Tableau de bord, rapports, notifications, journal des actions, import Excel', en: 'Dashboard, reports, notifications, action log, Excel import' },
     ],
     architecture: {
-      fr: "Un monolithe modulaire d'une vingtaine de modules métier. Interface React sur Vercel, API Node/Express sur Render, données sur Supabase (PostgreSQL, authentification, stockage des photos). Couches strictes (contrôleur, service, accès aux données), modules qui communiquent par événements, navigateur qui ne parle qu'à l'API.",
-      en: 'A modular monolith of about twenty business modules. React interface on Vercel, Node/Express API on Render, data on Supabase (PostgreSQL, auth, photo storage). Strict layers (controller, service, data access), modules talking through events, browser talking only to the API.',
+      fr: "Un monolithe modulaire découpé en modules métier. Interface React sur Vercel, API Node/Express sur Render, données sur Supabase (PostgreSQL, authentification, stockage des photos). Couches strictes (contrôleur, service, accès aux données), modules qui communiquent par événements, navigateur qui ne parle qu'à l'API.",
+      en: 'A modular monolith split into business modules. React interface on Vercel, Node/Express API on Render, data on Supabase (PostgreSQL, auth, photo storage). Strict layers (controller, service, data access), modules talking through events, browser talking only to the API.',
     },
     choices: [
       { t: { fr: 'Stock en registre immuable', en: 'Immutable stock ledger' }, d: { fr: 'On ne modifie jamais un chiffre : on ajoute un mouvement correctif. Tout reste traçable, comme en comptabilité.', en: 'A number is never edited: a corrective movement is added. Everything stays traceable, as in accounting.' } },
@@ -206,8 +205,8 @@ export const projects: Project[] = [
       en: 'Turning field reality into precise rules. After each presentation, staff corrected the model: who signs what, who sees what, how a shift change works. I reorganised roles and rights along the way without breaking anything, every change going through a written plan, automated tests and a test database.',
     },
     result: {
-      fr: "Application complète, en ligne en phase de test, présentée au personnel et à la direction. Pas encore utilisée au quotidien, donc pas de chiffres réels de temps gagné. Elle empêche par conception : un écart de linge corrigé en silence, du linge mélangé entre hôtels, un document modifié après signature, une perte non validée.",
-      en: 'A complete app, live in test phase, presented to staff and management. Not yet in daily use, so no real time-saving figures. By design it prevents: a silently corrected linen gap, linen mixed between hotels, a document edited after signing, an unapproved loss.',
+      fr: "Application complète, en phase de test, présentée au personnel et à la direction des opérations. En attente de validation par l'administration : pas encore utilisée au quotidien, donc pas de chiffres réels de temps gagné. Elle empêche par conception : un écart de linge corrigé en silence, du linge mélangé entre hôtels, un document modifié après signature, une perte non validée.",
+      en: 'A complete app in test phase, presented to staff and operations management. Awaiting management approval: not yet in daily use, so no real time-saving figures. By design it prevents: a silently corrected linen gap, linen mixed between hotels, a document edited after signing, an unapproved loss.',
     },
     next: {
       fr: 'Production sur un serveur interne du groupe, puis mesure des gains réels (pertes de linge, coût par kilo lavé). Plus tard : scanner QR/RFID et mode hors ligne.',
@@ -240,8 +239,8 @@ export const projects: Project[] = [
       en: 'Management, who needed a credible tool to present the company, and its audiences: companies, institutions, partners, investors and associations.',
     },
     role: {
-      fr: "Développeur du site de bout en bout. Commencé pendant mon stage, sur plusieurs mois : collecte des informations, structure, maquettes, rédaction FR/EN, développement et mise en ligne, chaque étape validée par la direction.",
-      en: 'Sole developer, end to end. Started during my internship, over several months: information gathering, structure, mock-ups, FR/EN copywriting, development and release, each step approved by management.',
+      fr: "Développeur du site de bout en bout. Contenu collecté pendant mon stage (2024), structure et maquettes conçues à temps partiel pendant mon HND, puis rédaction FR/EN, développement et mise en ligne en 2026, chaque étape validée par la direction.",
+      en: 'Sole developer, end to end. Content gathered during my internship (2024), structure and mock-ups designed part-time during my HND, then FR/EN copywriting, development and release in 2026, each step approved by management.',
     },
     features: [
       { fr: 'Pages Expertise, Innovation Lab, Réalisations, À propos et équipe, Newsroom avec blog, Contact', en: 'Expertise, Innovation Lab, Case studies, About and team, Newsroom with blog, Contact' },
@@ -262,8 +261,8 @@ export const projects: Project[] = [
       en: 'Turning management’s vision into a clear identity: separating the established company from its innovation lab, and getting a modern design without looking generic.',
     },
     result: {
-      fr: 'Un site complet de 16 pages en FR/EN, validé sur maquette par la direction, développé et vérifié avant lancement, avec statistiques et assistant IA actifs. En ligne en préversion.',
-      en: 'A complete 16-page FR/EN site, approved on mock-ups by management, built and checked before launch, with analytics and AI assistant running. Live as a preview.',
+      fr: 'Un site complet de 16 pages en FR/EN, validé sur maquette par la direction, développé et vérifié avant lancement, avec statistiques et assistant IA actifs. Terminé et déployé, en attente de son nom de domaine.',
+      en: 'A complete 16-page FR/EN site, approved on mock-ups by management, built and checked before launch, with analytics and AI assistant running. Complete and deployed, awaiting its domain name.',
     },
     next: {
       fr: 'Mise en ligne sur le nom de domaine de l’entreprise, vraies études de cas et photos, lancement des réseaux sociaux et du blog.',
@@ -274,7 +273,7 @@ export const projects: Project[] = [
     slug: 'hypertension-hero',
     name: 'Hypertension Hero',
     cat: 'mobile',
-    kind: { fr: 'Santé · mobile · projet de fin de BTech en binôme', en: 'Health · mobile · BTech final project, team of 2' },
+    kind: { fr: 'Santé · mobile · projet de fin de BTech en binôme, soutenu et validé', en: 'Health · mobile · BTech final project, team of 2, defended and approved' },
     summary: {
       fr: "Une application mobile gamifiée pour mieux suivre une hypertension : mesures régulières, prise du traitement et motivation dans la durée.",
       en: 'A gamified mobile app for managing hypertension: regular readings, medication adherence and long-term motivation.',

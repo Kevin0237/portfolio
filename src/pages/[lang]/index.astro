@@ -23,8 +23,8 @@ const ring = Array.from({ length: 8 }, (_, i) => {
   return { x: 160 + 118 * Math.cos(a), y: 160 + 118 * Math.sin(a) };
 });
 const stats = [
-  { v: '4', l: tr('stats.apps') },
-  { v: lang === 'fr' ? '1 750+' : '1,750+', l: tr('stats.tests') },
+  { v: '2', l: tr('stats.apps') },
+  { v: lang === 'fr' ? '3,49 / 4' : '3.49 / 4', l: tr('stats.gpa') },
   { v: 'FR · EN', l: tr('stats.lang') },
   { v: 'Master 1', l: tr('stats.master') },
 ];
@@ -45,7 +45,6 @@ const stats = [
           <a class="btn btn-outline" href={`/cv/kevin-moukam-cv-${lang}.pdf`} download>{tr('hero.cta.cv')}</a>
         </div>
         <div class="badges rise" style={d(0.95)}>
-          <span>{tr('hero.available')}</span>
           <span>{tr('hero.contracts')}</span>
         </div>
       </div>

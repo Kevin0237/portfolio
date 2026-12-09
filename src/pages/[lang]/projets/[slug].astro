@@ -30,7 +30,7 @@ const text = (k: 'problem' | 'audience' | 'role' | 'architecture' | 'challenge' 
         </div>
         <dl class="figures reveal">
           {p.figures.map((f, i) => (
-            <div class="it" style={`transition-delay:${i * 0.12}s`}><dt class="disp">{f.value}</dt><dd>{pick(lang, f.label)}</dd></div>
+            <div class="it" style={`transition-delay:${i * 0.12}s`}><dt class="disp">{typeof f.value === 'string' ? f.value : pick(lang, f.value)}</dt><dd>{pick(lang, f.label)}</dd></div>
           ))}
         </dl>
       </div>
