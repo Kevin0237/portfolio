@@ -38,11 +38,11 @@ export const experiences: Experience[] = [
   },
   {
     id: 'jg-stage',
-    date: { fr: 'Juil. 2024 – Nov. 2025 (pendant le HND)', en: 'Jul 2024 – Nov 2025 (alongside HND)' },
+    date: { fr: 'Juin 2024 – Nov. 2025 (pendant le HND)', en: 'Jun 2024 – Nov 2025 (alongside HND)' },
     role: { fr: 'Stagiaire, puis conception à temps partiel', en: 'Intern, then part-time designer' },
     org: 'J&G Consulting, Douala',
     missions: [
-      { fr: "Stage (juil. – août 2024) : assistance aux participants lors de séminaires universitaires ; collecte du contenu du site de l'entreprise.", en: 'Internship (Jul – Aug 2024): assisted participants at university seminars; gathered content for the company website.' },
+      { fr: "Stage (juin – août 2024) : assistance aux participants lors de séminaires universitaires ; collecte du contenu du site de l'entreprise.", en: 'Internship (Jun – Aug 2024): assisted participants at university seminars; gathered content for the company website.' },
       { fr: "Temps partiel : conception du site de l'entreprise (structure, maquettes) et de l'architecture de logiciels de gestion (besoins, modèles de données) ; conception uniquement, sans développement.", en: 'Part-time: designed the company website (structure, mock-ups) and the architecture of management software (requirements, data models); design work only, no coding.' },
     ],
     tools: [],
@@ -86,7 +86,7 @@ export const education: Education[] = [
     id: 'hnd',
     date: { fr: '2025', en: '2025' },
     title: { fr: 'Higher National Diploma (HND), Génie Logiciel', en: 'Higher National Diploma (HND), Software Engineering' },
-    school: 'JFN High-Tech University',
+    school: 'JFN High-Tech University Institute',
     details: [
       { fr: 'Enseigné en anglais.', en: 'Taught in English.' },
     ],
