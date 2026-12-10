@@ -26,17 +26,6 @@ export const experiences: Experience[] = [
     tools: ['TypeScript', 'React', 'Node.js', 'Express', 'PostgreSQL', 'Supabase', 'Astro', 'Vercel', 'Render'],
   },
   {
-    id: 'saveur',
-    date: { fr: 'Déc. 2025 – Juin 2026 (pendant le BTech)', en: 'Dec 2025 – Jun 2026 (alongside BTech)' },
-    role: { fr: 'Gérant opérationnel', en: 'Operations Manager' },
-    org: "Saveur d'Afrique Beedi, Douala",
-    missions: [
-      { fr: 'Gestion des ventes et des mouvements de stock (entrées et sorties) sur logiciel de caisse.', en: 'Managed sales and stock movements (in and out) on a point-of-sale system.' },
-      { fr: "Conception d'une fiche Excel pour simplifier l'enregistrement des ventes.", en: 'Designed an Excel sheet to simplify sales recording.' },
-    ],
-    tools: ['POS', 'Excel'],
-  },
-  {
     id: 'jg-stage',
     date: { fr: 'Juin 2024 – Nov. 2025 (pendant le HND)', en: 'Jun 2024 – Nov 2025 (alongside HND)' },
     role: { fr: 'Stagiaire, puis conception à temps partiel', en: 'Intern, then part-time designer' },
@@ -74,7 +63,7 @@ export const education: Education[] = [
     id: 'btech',
     date: { fr: '2026', en: '2026' },
     title: { fr: 'Bachelor of Technology (BTech), Informatique – Développement Fullstack', en: 'Bachelor of Technology (BTech), Computer Science – Full-Stack Development' },
-    school: 'IUC Logbessou, Douala',
+    school: 'Institut Universitaire de la Côte (IUC), Douala',
     details: [
       { fr: 'GPA 3,49 / 4.', en: 'GPA 3.49 / 4.' },
       { fr: "Projet de fin d'études : Hypertension Hero (en binôme), soutenu et validé.", en: 'Final project: Hypertension Hero (team of two), defended and approved.' },

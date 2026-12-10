@@ -12,9 +12,8 @@ const overview = [
   { kind: 'exp', date: experiences[0].date, title: experiences[0].role, place: experiences[0].org, href: '#exp-jg-dev' },
   { kind: 'edu', date: education[0].date, title: education[0].title, place: education[0].school, href: '#edu-master' },
   { kind: 'edu', date: education[1].date, title: education[1].title, place: education[1].school, href: '#edu-btech' },
-  { kind: 'exp', date: experiences[1].date, title: experiences[1].role, place: experiences[1].org, href: '#exp-saveur' },
   { kind: 'edu', date: education[2].date, title: education[2].title, place: education[2].school, href: '#edu-hnd' },
-  { kind: 'exp', date: experiences[2].date, title: experiences[2].role, place: experiences[2].org, href: '#exp-jg-stage' },
+  { kind: 'exp', date: experiences[1].date, title: experiences[1].role, place: experiences[1].org, href: '#exp-jg-stage' },
   { kind: 'edu', date: education[3].date, title: education[3].title, place: education[3].school, href: '#edu-gce' },
 ];
 const kindLabel = (k: string) => (lang === 'fr' ? (k === 'exp' ? 'Expérience' : 'Formation') : (k === 'exp' ? 'Experience' : 'Education'));
