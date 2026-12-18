@@ -25,8 +25,9 @@ const text = (k: 'problem' | 'audience' | 'role' | 'architecture' | 'challenge' 
         <p class="sum">{pick(lang, p.summary)}</p>
         <div class="ctas">
           {p.demo && <a class="btn btn-primary" href={p.demo} target="_blank" rel="noopener">{tr('projects.demo')}</a>}
+          {p.site && <a class="btn btn-primary" href={p.site} target="_blank" rel="noopener">{tr('projects.site')}</a>}
           {p.code && <a class="btn btn-primary" href={p.code} target="_blank" rel="noopener">{tr('projects.code')}</a>}
-          {!p.demo && !p.code && <span class="soon mono">{tr('projects.soon')}</span>}
+          {!p.demo && !p.site && !p.code && <span class="soon mono">{tr('projects.soon')}</span>}
         </div>
         <dl class="figures reveal">
           {p.figures.map((f, i) => (

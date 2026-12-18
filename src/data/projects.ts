@@ -16,6 +16,8 @@ export interface Project {
   code?: string;
   /** Lien non public pour l'instant (raison affichée nulle part, sert de rappel). */
   pending?: string;
+  /** Site public (pas une démo). */
+  site?: string;
   figures: { value: string | L; label: L }[];
   problem?: L;
   audience?: L;
@@ -47,7 +49,7 @@ export const projects: Project[] = [
       en: 'The members’ app: pay contributions, save, request a loan and follow your associations, in CFA francs or euros.',
     },
     stack: ['React', 'TypeScript', 'Express', 'PostgreSQL', 'Supabase', 'CinetPay', 'Stripe', 'Didit', 'Gemini'],
-    demo: 'https://harvest-cash-frontend.vercel.app/app',
+    demo: 'https://harvest-cash-frontend.vercel.app/demo',
     figures: [
       { value: 'FCFA · EUR', label: { fr: 'deux devises dans le même portefeuille', en: 'two currencies in one wallet' } },
       { value: { fr: 'En test', en: 'In testing' }, label: { fr: 'sans argent réel pour l’instant', en: 'no real money yet' } },
@@ -105,7 +107,7 @@ export const projects: Project[] = [
       en: 'The association’s office: the board runs members, cash book, contributions, tontines, loans and minutes on its own.',
     },
     stack: ['React', 'TypeScript', 'Express', 'PostgreSQL', 'Supabase', 'PWA'],
-    demo: 'https://web-six-pi-hfpnc3zb7u.vercel.app/app',
+    demo: 'https://web-six-pi-hfpnc3zb7u.vercel.app/demo',
     figures: [
       { value: '0', label: { fr: 'sortie d’argent possible par une seule personne', en: 'ways for one person alone to take money out' } },
       { value: { fr: 'En test', en: 'In testing' }, label: { fr: 'présenté à une association partenaire', en: 'presented to a partner association' } },
@@ -224,7 +226,7 @@ export const projects: Project[] = [
       en: 'The company website: 16 pages in French and English, a CMS for the community manager and an AI assistant.',
     },
     stack: ['Astro', 'JavaScript', 'Decap CMS', 'Gemini', 'Vercel'],
-    pending: 'Préversion protégée sur Vercel : lien public dès la mise en ligne.',
+    site: 'https://jg-website-kevin-m1.vercel.app/fr/',
     figures: [
       { value: '16', label: { fr: 'pages', en: 'pages' } },
       { value: '2', label: { fr: 'langues', en: 'languages' } },

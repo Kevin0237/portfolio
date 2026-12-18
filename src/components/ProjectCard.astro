@@ -25,8 +25,9 @@ const caseUrl = getRelativeLocaleUrl(lang, `projets/${p.slug}`);
     <div class="links">
       <a href={caseUrl}>{tr('projects.case')} →</a>
       {p.demo && <a href={p.demo} target="_blank" rel="noopener" class="alt">{tr('projects.demo')}</a>}
+      {p.site && <a href={p.site} target="_blank" rel="noopener" class="alt">{tr('projects.site')}</a>}
       {p.code && <a href={p.code} target="_blank" rel="noopener" class="alt">{tr('projects.code')}</a>}
-      {!p.demo && !p.code && <span class="soon mono">{tr('projects.soon')}</span>}
+      {!p.demo && !p.site && !p.code && <span class="soon mono">{tr('projects.soon')}</span>}
     </div>
   </div>
 </article>
