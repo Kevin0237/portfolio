@@ -31,7 +31,7 @@ export const experiences: Experience[] = [
     role: { fr: 'Stagiaire, puis concepteur web et logiciel à temps partiel', en: 'Intern, then part-time web & software designer' },
     org: 'J&G Consulting, Douala',
     missions: [
-      { fr: "Stage (juin – août 2024) : assistance aux participants lors de séminaires universitaires ; collecte du contenu du site de l'entreprise.", en: 'Internship (Jun – Aug 2024): assisted participants at university seminars; gathered content for the company website.' },
+      { fr: "Stage (juin – août 2024) : aide aux organisateurs de séminaires universitaires pour jeunes étudiants ; collecte du contenu du site de l'entreprise.", en: 'Internship (Jun – Aug 2024): helped the organisers run university seminars for young students; gathered content for the company website.' },
       { fr: "Temps partiel : conception du site de l'entreprise (structure, maquettes) et de l'architecture de logiciels de gestion (besoins, modèles de données).", en: 'Part-time: designed the company website (structure, mock-ups) and the architecture of management software (requirements, data models).' },
     ],
     tools: [],
