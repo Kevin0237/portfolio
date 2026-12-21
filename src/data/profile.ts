@@ -19,8 +19,8 @@ export const experiences: Experience[] = [
     org: 'J&G Consulting, Douala',
     missions: [
       { fr: "Système de gestion du linge pour un groupe hôtelier (2 hôtels et une buanderie centrale), à la demande du personnel de buanderie : 8 rôles, des buandiers à l'administrateur, PIN sur tablettes partagées. Présenté au personnel et à la direction des opérations ; en attente de validation.", en: 'Linen management system for a hotel group (2 hotels and a central laundry), built at the laundry staff’s request: 8 roles from laundry workers to admin, PIN sign-in on shared tablets. Presented to staff and operations management; awaiting management approval.' },
-      { fr: "HarvestCash : plateforme de paiement et de gestion d'associations (application des membres et Toolkit du bureau) ; présentée à une association partenaire, en test.", en: 'HarvestCash: payment and association management platform (members’ app and board Toolkit); presented to a partner association, in testing.' },
-      { fr: "Site de l'entreprise : 16 pages bilingues avec CMS et assistant IA ; terminé, en attente de son nom de domaine.", en: 'Company website: 16 bilingual pages with CMS and AI assistant; complete, awaiting its domain name.' },
+      { fr: "HarvestCash : plateforme de paiement et de gestion d'associations (application des membres et Toolkit du bureau) ; démo en ligne, présentée à une association partenaire.", en: 'HarvestCash: payment and association management platform (members’ app and board Toolkit); live demo, presented to a partner association.' },
+      { fr: "Site de l'entreprise : 16 pages bilingues avec CMS et assistant IA ; terminé et en ligne, en attente de son propre nom de domaine.", en: 'Company website: 16 bilingual pages with CMS and AI assistant; complete and online, awaiting its own domain name.' },
       { fr: 'Seul sur le développement, en équipe sur chaque projet avec le gérant, les utilisateurs et les responsables.', en: 'Sole developer, working on each project with the manager, users and stakeholders.' },
     ],
     tools: ['TypeScript', 'React', 'Node.js', 'Express', 'PostgreSQL', 'Supabase', 'Astro', 'Vercel', 'Render'],
@@ -28,11 +28,11 @@ export const experiences: Experience[] = [
   {
     id: 'jg-stage',
     date: { fr: 'Juin 2024 – Nov. 2025 (pendant le HND)', en: 'Jun 2024 – Nov 2025 (alongside HND)' },
-    role: { fr: 'Stagiaire, puis conception à temps partiel', en: 'Intern, then part-time designer' },
+    role: { fr: 'Stagiaire, puis concepteur web et logiciel à temps partiel', en: 'Intern, then part-time web & software designer' },
     org: 'J&G Consulting, Douala',
     missions: [
       { fr: "Stage (juin – août 2024) : assistance aux participants lors de séminaires universitaires ; collecte du contenu du site de l'entreprise.", en: 'Internship (Jun – Aug 2024): assisted participants at university seminars; gathered content for the company website.' },
-      { fr: "Temps partiel : conception du site de l'entreprise (structure, maquettes) et de l'architecture de logiciels de gestion (besoins, modèles de données) ; conception uniquement, sans développement.", en: 'Part-time: designed the company website (structure, mock-ups) and the architecture of management software (requirements, data models); design work only, no coding.' },
+      { fr: "Temps partiel : conception du site de l'entreprise (structure, maquettes) et de l'architecture de logiciels de gestion (besoins, modèles de données).", en: 'Part-time: designed the company website (structure, mock-ups) and the architecture of management software (requirements, data models).' },
     ],
     tools: [],
     learned: { fr: "Gestion de projet, travail d'équipe, analyse des besoins et intégration en milieu professionnel.", en: 'Project management, teamwork, requirements analysis and adapting to a professional environment.' },
@@ -108,13 +108,15 @@ export const skills: SkillGroup[] = [
       { n: 'Node.js · Express', used: ['harvestcash', 'harvestcash-toolkit', 'gestion-buanderie', 'hypertension-hero'] },
       { n: 'React', used: ['harvestcash', 'harvestcash-toolkit', 'gestion-buanderie'] },
       { n: 'Astro', used: ['site-jg-consulting'] },
-      { n: 'PostgreSQL · Supabase', used: ['harvestcash', 'harvestcash-toolkit', 'gestion-buanderie'] },
+      { n: 'PostgreSQL · SQL · Supabase', used: ['harvestcash', 'harvestcash-toolkit', 'gestion-buanderie'] },
       { n: 'HTML · CSS', used: ['site-jg-consulting'] },
     ],
   },
   {
     group: { fr: 'Pratiques', en: 'Engineering practice' },
     items: [
+      { n: { fr: 'API REST', en: 'REST APIs' }, used: ['harvestcash', 'harvestcash-toolkit', 'gestion-buanderie', 'hypertension-hero'] },
+      { n: { fr: 'Authentification JWT', en: 'JWT authentication' }, used: ['harvestcash', 'hypertension-hero'] },
       { n: { fr: 'Modélisation des données', en: 'Data modelling' }, used: ['harvestcash', 'harvestcash-toolkit', 'gestion-buanderie'] },
       { n: { fr: "Contrôle d'accès par rôles (RBAC)", en: 'Role-based access control (RBAC)' }, used: ['harvestcash-toolkit', 'gestion-buanderie'] },
       { n: { fr: 'Architecture applicative : monolithe modulaire', en: 'Application architecture: modular monolith' }, used: ['gestion-buanderie'] },

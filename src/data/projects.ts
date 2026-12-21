@@ -52,7 +52,7 @@ export const projects: Project[] = [
     demo: 'https://harvest-cash-frontend.vercel.app/demo',
     figures: [
       { value: 'FCFA · EUR', label: { fr: 'deux devises dans le même portefeuille', en: 'two currencies in one wallet' } },
-      { value: { fr: 'En test', en: 'In testing' }, label: { fr: 'sans argent réel pour l’instant', en: 'no real money yet' } },
+      { value: { fr: 'Démo', en: 'Demo' }, label: { fr: 'en ligne, paiements testés en mode sandbox', en: 'online, payments tested in sandbox mode' } },
       { value: { fr: 'Présentée', en: 'Presented' }, label: { fr: 'à une association partenaire', en: 'to a partner association' } },
     ],
     problem: {
@@ -89,8 +89,8 @@ export const projects: Project[] = [
       en: 'Never lose money or pay twice. Every payment is reserved before it runs, the wallet has a single write path, and I re-check with the provider instead of trusting the incoming notification. I also found that my scheduled-job lock blocked nothing, and rebuilt it in the database.',
     },
     result: {
-      fr: 'En ligne en version de test, sans argent réel, et présentée à une association partenaire. Développement commencé fin juillet 2026, avec des tests automatisés côté serveur et côté interface.',
-      en: 'Live in test mode with no real money, and presented to a partner association. Development started in late July 2026, with automated server and interface tests.',
+      fr: 'Démo en ligne, parcours de paiement testés en mode sandbox et présentés à une association partenaire. Développement commencé fin juillet 2026, avec des tests automatisés côté serveur et côté interface.',
+      en: 'Live demo online, payment flows tested in sandbox mode and presented to a partner association. Development started in late July 2026, with automated server and interface tests.',
     },
     next: {
       fr: 'Passer en production (hébergement payant, accès réel à CinetPay) et tester avec de vrais utilisateurs. Avec le recul, je séparerais dès le début la base de test de la base en ligne.',
@@ -110,7 +110,7 @@ export const projects: Project[] = [
     demo: 'https://web-six-pi-hfpnc3zb7u.vercel.app/demo',
     figures: [
       { value: '0', label: { fr: 'sortie d’argent possible par une seule personne', en: 'ways for one person alone to take money out' } },
-      { value: { fr: 'En test', en: 'In testing' }, label: { fr: 'présenté à une association partenaire', en: 'presented to a partner association' } },
+      { value: { fr: 'Démo', en: 'Demo' }, label: { fr: 'en ligne, présenté à une association partenaire', en: 'online, presented to a partner association' } },
     ],
     problem: {
       fr: "Les associations travaillent avec des cahiers, des tableurs et des groupes de discussion. Le problème est rarement le calcul, c'est la confiance : une seule personne tient la caisse et le cahier, ou un écrit est corrigé discrètement. J'ai précisé ces constats avec une association et son bureau.",
@@ -146,8 +146,8 @@ export const projects: Project[] = [
       en: 'Make sure nobody can take money out alone or erase a trace. Rights belong to board seats, not people, and the database refuses what the rules forbid. Offline, each entry sent later is recorded only once.',
     },
     result: {
-      fr: "En ligne en version de test et présenté à une association partenaire, avec des tests automatisés côté serveur et côté interface.",
-      en: 'Live in test mode and presented to a partner association, with automated server and interface tests.',
+      fr: "Démo en ligne, présentée à une association partenaire, avec des tests automatisés côté serveur et côté interface.",
+      en: 'Live demo online, presented to a partner association, with automated server and interface tests.',
     },
     next: {
       fr: 'Un essai en conditions réelles sur le terrain, une seconde étape de connexion pour les responsables et une base de données séparée de celle de l’application.',
@@ -263,8 +263,8 @@ export const projects: Project[] = [
       en: 'Turning management’s vision into a clear identity: separating the established company from its innovation lab, and getting a modern design without looking generic.',
     },
     result: {
-      fr: 'Un site complet de 16 pages en FR/EN, validé sur maquette par la direction, développé et vérifié avant lancement, avec statistiques et assistant IA actifs. Terminé et déployé, en attente de son nom de domaine.',
-      en: 'A complete 16-page FR/EN site, approved on mock-ups by management, built and checked before launch, with analytics and AI assistant running. Complete and deployed, awaiting its domain name.',
+      fr: 'Un site complet de 16 pages en FR/EN, validé sur maquette par la direction, développé et vérifié avant lancement, avec statistiques et assistant IA actifs. Terminé et en ligne, en attente de son propre nom de domaine.',
+      en: 'A complete 16-page FR/EN site, approved on mock-ups by management, built and checked before launch, with analytics and AI assistant running. Complete and online, awaiting its own domain name.',
     },
     next: {
       fr: 'Mise en ligne sur le nom de domaine de l’entreprise, vraies études de cas et photos, lancement des réseaux sociaux et du blog.',
